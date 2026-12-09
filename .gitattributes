@@ -1,0 +1,4 @@
+# Linux-Zeilenenden erzwingen (Cloud-Init und Bash vertragen kein CRLF)
+*.sh   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
