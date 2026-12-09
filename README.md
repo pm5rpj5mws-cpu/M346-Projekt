@@ -6,9 +6,9 @@
 |---|---|
 | Modul | M346 Cloudlösungen konzipieren und realisieren |
 | Schule | GBS St.Gallen |
-| Team | TODO Name A, TODO Name B, TODO Name C |
-| Lehrperson | TODO |
-| Abgabe | TODO Datum |
+| Team | Iago Garcia Bärtsch, Lars Knöpfel, Leandra Gut |
+| Lehrperson | Oliver Lux |
+| Abgabe | 16.12.2026 |
 
 Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
 
@@ -49,8 +49,8 @@ docs/
 2. In Git Bash, WSL, macOS oder Linux:
 
 ```bash
-git clone TODO-REPO-URL
-cd TODO-REPO-NAME
+git clone https://github.com/pm5rpj5mws-cpu/M346-Projekt.git
+cd M346-Projekt
 ./deploy.sh
 ```
 
@@ -72,22 +72,22 @@ flowchart LR
     end
 ```
 
-*Abbildung 1: TODO Erklärung in 1-2 Sätzen.*
+*Abbildung 1: Der Browser erreicht nur den Webserver über Port 80. Der Webserver verbindet sich über die private IP mit dem DB-Server, der von aussen nicht erreichbar ist.*
 
 | Komponente | Wahl | Begründung |
 |---|---|---|
-| Region | us-east-1 | TODO |
-| Betriebssystem | Ubuntu 24.04 LTS | TODO |
+| Region | us-east-1 | Standardregion des AWS Academy Learner Lab, andere Regionen sind dort eingeschränkt |
+| Betriebssystem | Ubuntu 24.04 LTS | Langzeitsupport bis 2029, bringt PHP 8.3 und MariaDB 10.11 mit, die Nextcloud verlangt |
 | Webserver | EC2 TODO-Typ, Apache, PHP TODO-Version | TODO |
-| Datenbank | EC2 TODO-Typ, MariaDB TODO-Version | TODO |
-| Automatisierung | Bash, AWS CLI, Cloud-Init | TODO |
+| Datenbank | EC2 TODO-Typ, MariaDB 10.11 | Version aus Ubuntu 24.04, erfüllt die Mindestanforderung von Nextcloud |
+| Automatisierung | Bash, AWS CLI, Cloud-Init | Im Unterricht behandelt, ohne zusätzliche Software nutzbar. Cloud-Init richtet die Server beim ersten Start ohne Login ein |
 
 ### 2.1 Netzwerk und Security Groups
 
 | Security Group | Eingehend | Quelle | Zweck |
 |---|---|---|---|
 | sg-web | TCP 80 | 0.0.0.0/0 | Nextcloud im Browser |
-| sg-web | TCP 22 | 0.0.0.0/0 | Administration (nur mit Key, TODO Begründung) |
+| sg-web | TCP 22 | 0.0.0.0/0 | Administration und Fehlersuche (Login nur mit Key, kein Passwort) |
 | sg-db | TCP 3306 | sg-web | Nur Webserver darf auf DB |
 | sg-db | TCP 22 | sg-web | SSH zur DB nur über den Webserver |
 
@@ -99,12 +99,12 @@ TODO nummerierte Liste der 8 Schritte
 
 | Entscheidung | Alternativen | Begründung |
 |---|---|---|
-| Apache statt Nginx | Nginx | TODO |
-| MariaDB statt MySQL | MySQL, PostgreSQL | TODO |
-| Datenverzeichnis ausserhalb Webroot | /var/www/nextcloud/data | TODO |
-| DB-User auf IP des Webservers | Subnetz `172.31.%` | TODO |
-| Feste Nextcloud-Version 35 | `latest` | TODO |
-| Feste Zone us-east-1a | beliebige Zone | TODO |
+| Apache statt Nginx | Nginx | Von Nextcloud offiziell dokumentiert, `.htaccess`-Dateien von Nextcloud funktionieren direkt |
+| MariaDB statt MySQL | MySQL, PostgreSQL | Von Nextcloud empfohlen, direkt als Ubuntu-Paket installierbar |
+| Datenverzeichnis ausserhalb Webroot | /var/www/nextcloud/data | Hochgeladene Dateien können nicht direkt über eine URL abgerufen werden |
+| DB-User `'nextcloud'@'%'` | nur IP des Webservers | `db.yaml` bleibt ohne Platzhalter und damit einfach. Der Zugriff wird über die Security Group auf den Webserver beschränkt |
+| Feste Nextcloud-Version 35 | `latest` | Jedes Deploy installiert dieselbe Version. `latest` könnte eine neue Version mit anderen Anforderungen bringen |
+| Feste Zone us-east-1a | beliebige Zone | Nicht jede Zone bietet die t3-Instanztypen an (z.B. us-east-1e) |
 
 ## 3. Inbetriebnahme im Detail
 
@@ -137,9 +137,9 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 | Administrator-Konto | frei wählbar |
 | Datenverzeichnis | aus Skript-Ausgabe |
 | Datenbank | MySQL/MariaDB |
-| Datenbank-Benutzer | aus Skript-Ausgabe |
-| Datenbank-Passwort | aus Skript-Ausgabe |
-| Datenbank-Name | aus Skript-Ausgabe |
+| Datenbank-Benutzer | `nextcloud` |
+| Datenbank-Passwort | siehe `db.yaml` |
+| Datenbank-Name | `nextcloud` |
 | Datenbank-Host | aus Skript-Ausgabe (private IP) |
 
 ### 3.4 Abbau
@@ -156,17 +156,39 @@ TODO
 
 ### 4.2 Datenbank
 
-<!-- bind-address, Security Group, Root-Passwort, DB-User auf Web-IP beschränkt -->
+Der DB-Server wird beim ersten Start per Cloud-Init mit [`db.yaml`](db.yaml) eingerichtet. Die Datei enthält keine Platzhalter, `deploy.sh` übergibt sie unverändert als User-Data.
 
-TODO
+| Was | Wie | Warum |
+|---|---|---|
+| MariaDB installieren | `packages: mariadb-server` | Kompatible Datenbank für Nextcloud |
+| Nur interne IP | Private IP mit `hostname -I` auslesen und als `bind-address` in die eigene Datei `99-ip.cnf` schreiben | Standard ist `127.0.0.1`, dann kommt der Webserver nicht hin. So lauscht MariaDB nur im internen Netz. `99-` wird als letzte Datei gelesen und überschreibt den Standard |
+| Datenbank | `CREATE DATABASE nextcloud` | Hier speichert Nextcloud seine Daten |
+| DB-User | `'nextcloud'@'%'` mit `GRANT ALL` auf `nextcloud.*` | Eigener User statt root, nur Rechte auf die eigene Datenbank |
+| Root-Passwort | `ALTER USER 'root'@'localhost' IDENTIFIED BY ...` als letzter Befehl | Root mit sicherem Passwort. Muss zuletzt kommen, weil danach jeder `mysql`-Befehl als root ein Passwort braucht |
+
+Prüfen auf dem DB-Server:
+
+```bash
+sudo cloud-init status --wait                    # status: done
+sudo ss -tlnp | grep 3306                        # zeigt die private IP, nicht 0.0.0.0
+mysql -u root -p -e "SHOW DATABASES;"            # nur mit Root-Passwort möglich
+```
 
 ### 4.3 Sicherheit
 
 | Massnahme | Umsetzung |
 |---|---|
-| DB nur intern erreichbar | TODO |
-| Root-Passwort | TODO |
-| Keine Secrets im Repo | TODO |
+| DB nur intern erreichbar | MariaDB lauscht nur auf der privaten IP (`bind-address`), Security Group lässt Port 3306 nur vom Webserver zu |
+| Root-Passwort | Langes Passwort, per `ALTER USER` in `db.yaml` gesetzt |
+| Keine Secrets im Repo | `.gitignore` schliesst `*.pem` und `zugangsdaten.txt` aus. Ausnahme: die DB-Passwörter in `db.yaml` (siehe unten) |
+
+Wir haben die Datenbank bewusst so einfach wie möglich gehalten. Dafür nehmen wir folgende Nachteile in Kauf:
+
+| Vereinfachung | Nachteil | Wie wir es absichern |
+|---|---|---|
+| DB-User `'nextcloud'@'%'` (von jedem Rechner) statt nur von der IP des Webservers | Der User ist nicht auf einen Rechner beschränkt | Security Group der DB lässt Port 3306 nur vom Webserver zu |
+| Passwörter fest in `db.yaml` statt bei jedem Deploy neu erzeugt | Passwörter sind im öffentlichen Repo sichtbar und bei jedem Deploy gleich | Für ein Schulprojekt mit kurzlebigen Instanzen akzeptiert. Im echten Betrieb würden wir sie in `deploy.sh` zufällig erzeugen (z.B. `openssl rand`) |
+| Keine Nextcloud-Feineinstellungen (z.B. `READ-COMMITTED`) | Nextcloud zeigt evtl. eine Warnung in der Verwaltung | Nextcloud läuft trotzdem, kann als Erweiterung nachgerüstet werden |
 
 ## 5. Tests
 
@@ -182,16 +204,24 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
-| TODO A | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | TODO h |
-| TODO B | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | TODO h |
-| TODO C | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | TODO h |
+| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 3 h (Stand 09.12.) |
+| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 2 h (Stand 09.12.) |
+| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 2 h (Stand 09.12.) |
 
-### 7.2 Git-Workflow
+### 7.2 Zeitjournal
+
+| Datum | Dauer | Wer | Tätigkeit |
+|---|---|---|---|
+| 09.12.2026 | 90 min | alle | Projektauftrag und Bewertungskriterien lesen, in AWS und Nextcloud einlesen |
+| 09.12.2026 | 30 min | alle | Aufgaben als To-dos erfassen und verteilen |
+| 09.12.2026 | 60 min | Iago Garcia Bärtsch | Repo-Struktur, db.yaml und README (Datenbank) erstellen |
+
+### 7.3 Git-Workflow
 
 - Branch-Regel: kein direkter Push auf `main`, Merge nur über Pull Request mit 1 Review
 - Branch-Namen: `feature/...`, `fix/...`, `docs/...`, `test/...`
 
-### 7.3 Commit-Konvention
+### 7.4 Commit-Konvention
 
 `<typ>(<bereich>): <beschreibung>` nach [Conventional Commits](https://www.conventionalcommits.org/de/). Vollständige Regeln und Beispiele: [docs/commit-konvention.md](docs/commit-konvention.md)
 
@@ -227,20 +257,20 @@ TODO
 
 ### Persönliche Reflexion
 
-#### TODO Name A
+#### Iago Garcia Bärtsch
 TODO
 
-#### TODO Name B
+#### Lars Knöpfel
 TODO
 
-#### TODO Name C
+#### Leandra Gut
 TODO
 
 ### Mögliche Erweiterungen
 
 - HTTPS mit eigener Domain und Let's Encrypt
 - Elastic IP, damit die Adresse nach einem Neustart gleich bleibt
-- TODO
+- DB-Passwörter bei jedem Deploy zufällig erzeugen statt fest in `db.yaml`
 
 ## 9. Quellen
 
@@ -248,4 +278,4 @@ TODO
 - [Nextcloud Systemanforderungen](https://docs.nextcloud.com/server/latest/admin_manual/installation/system_requirements.html)
 - [Cloud-Init Dokumentation](https://cloudinit.readthedocs.io/)
 - [AWS CLI Referenz EC2](https://docs.aws.amazon.com/cli/latest/reference/ec2/)
-- TODO verwendete Hilfsmittel (z.B. KI-Tools, falls erlaubt)
+- KI-Tools zur Unterstützung bei Erklärungen und Vorlagen (im Projekt erlaubt). Der Code wurde vom Team geprüft und ist von allen verstanden
