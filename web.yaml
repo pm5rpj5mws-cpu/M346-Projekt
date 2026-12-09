@@ -27,10 +27,14 @@ write_files:
       </VirtualHost>
 runcmd:
   - set -ex
-  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2 -O /tmp/nc.tar.bz2
-  - tar -xjf /tmp/nc.tar.bz2 -C /var/www/
+  - cd /tmp
+  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2
+  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2.sha256
+  - sha256sum -c --ignore-missing latest-35.tar.bz2.sha256
+  - tar -xjf /tmp/latest-35.tar.bz2 -C /var/www/
   - chown -R www-data:www-data /var/www/nextcloud
   - a2ensite nextcloud
   - a2dissite 000-default
   - a2enmod rewrite headers env dir mime
-  - systemctl reload apache2
+  - apache2ctl configtest
+  - systemctl restart apache2
