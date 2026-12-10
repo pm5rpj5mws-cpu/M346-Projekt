@@ -93,7 +93,7 @@ flowchart LR
 
 ### 2.2 Ablauf deploy.sh
 
-TODO nummerierte Liste der 8 Schritte
+Siehe: [[deploy-skript.md]]
 
 ### 2.3 Entscheidungen
 
