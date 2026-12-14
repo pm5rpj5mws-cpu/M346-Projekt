@@ -10,19 +10,22 @@
 | Lehrperson | Oliver Lux |
 | Abgabe | 16.12.2026 |
 
-Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
+Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `skripts/deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
 
 ## Aufbau des Repos
 
 ```text
 README.md            Hauptdokumentation (dieses Dokument)
-deploy.sh            erstellt Webserver, DB-Server und Security Groups in AWS
-destroy.sh           löscht alles wieder
+skripts/
+  deploy.sh          erstellt Webserver, DB-Server und Security Groups in AWS
+  destroy.sh         löscht alles wieder
+  util/              Textbausteine für die Ausgabe
 web.yaml             Cloud-Init für den Webserver (Apache, PHP, Nextcloud)
-db.yaml              Cloud-Init für den DB-Server (MariaDB, mit Platzhaltern)
+db.yaml              Cloud-Init für den DB-Server (MariaDB)
 docs/
   testprotokoll.md   Testfälle T1-T10 mit Screenshots
   problem-log.md     alle Probleme mit Ursache und Lösung
+  deploy-skript.md   Ablauf von deploy.sh
   commit-konvention.md
   *.png              Screenshots und Diagramme
 .gitignore           verhindert, dass Schlüssel und Passwörter ins Repo kommen
@@ -51,12 +54,12 @@ docs/
 ```bash
 git clone https://github.com/pm5rpj5mws-cpu/M346-Projekt.git
 cd M346-Projekt
-./deploy.sh
+./skripts/deploy.sh
 ```
 
-3. Nach ca. 5-8 Minuten gibt das Skript die URL und die Angaben für den Installationsassistenten aus (auch gespeichert in `zugangsdaten.txt`).
+3. Nach ca. 5-8 Minuten gibt das Skript die URL und die Angaben für den Installationsassistenten aus.
 4. URL im Browser öffnen (`http://`, nicht `https://`) und den Assistenten mit diesen Angaben ausfüllen ([3.3](#33-installationsassistent-ausfüllen)).
-5. Aufräumen: `./destroy.sh`
+5. Aufräumen: `./skripts/destroy.sh`
 
 ## 2. Architektur
 
@@ -78,22 +81,30 @@ flowchart LR
 |---|---|---|
 | Region | us-east-1 | Standardregion des AWS Academy Learner Lab, andere Regionen sind dort eingeschränkt |
 | Betriebssystem | Ubuntu 24.04 LTS | Langzeitsupport bis 2029, bringt PHP 8.3 und MariaDB 10.11 mit, die Nextcloud verlangt |
-| Webserver | EC2 TODO-Typ, Apache, PHP TODO-Version | TODO |
-| Datenbank | EC2 TODO-Typ, MariaDB 10.11 | Version aus Ubuntu 24.04, erfüllt die Mindestanforderung von Nextcloud |
+| Webserver | EC2 t3.small (2 GB RAM), Apache, PHP 8.3 | Nextcloud mit PHP braucht mehr Arbeitsspeicher als die DB. PHP 8.3 ist die Version aus Ubuntu 24.04 und erfüllt die Anforderung von Nextcloud 35 |
+| Datenbank | EC2 t3.micro (1 GB RAM), MariaDB 10.11 | Version aus Ubuntu 24.04, erfüllt die Mindestanforderung von Nextcloud |
 | Automatisierung | Bash, AWS CLI, Cloud-Init | Im Unterricht behandelt, ohne zusätzliche Software nutzbar. Cloud-Init richtet die Server beim ersten Start ohne Login ein |
 
 ### 2.1 Netzwerk und Security Groups
 
 | Security Group | Eingehend | Quelle | Zweck |
 |---|---|---|---|
-| sg-web | TCP 80 | 0.0.0.0/0 | Nextcloud im Browser |
-| sg-web | TCP 22 | 0.0.0.0/0 | Administration und Fehlersuche (Login nur mit Key, kein Passwort) |
-| sg-db | TCP 3306 | sg-web | Nur Webserver darf auf DB |
-| sg-db | TCP 22 | sg-web | SSH zur DB nur über den Webserver |
+| web-sg | TCP 80 | 0.0.0.0/0 | Nextcloud im Browser |
+| web-sg | TCP 22 | 0.0.0.0/0 | Administration und Fehlersuche (Login nur mit dem Learner-Lab-Key `vockey`, kein Passwort) |
+| db-sg | TCP 3306 | web-sg | Nur Webserver darf auf DB |
+| db-sg | TCP 22 | web-sg | SSH zur DB nur über den Webserver |
 
 ### 2.2 Ablauf deploy.sh
 
-TODO nummerierte Liste der 8 Schritte
+1. Prüft, ob die AWS CLI installiert und angemeldet ist
+2. Sucht die Default-VPC und das neueste Ubuntu-24.04-Image (AMI)
+3. Erstellt die Security Groups `web-sg` (Port 80 und 22 von überall) und `db-sg` (Port 3306 und 22 nur von `web-sg`)
+4. Startet den DB-Server (t3.micro, Key `vockey`) mit `db.yaml`, liest seine private IP aus und wartet, bis er bereit ist
+5. Startet den Webserver (t3.small, Key `vockey`) mit `web.yaml` und liest seine öffentliche IP aus
+6. Wartet bis zu 10 Minuten, bis Nextcloud unter `/status.php` antwortet
+7. Gibt die URL und die Angaben für den Installationsassistenten aus
+
+Details: [docs/deploy-skript.md](docs/deploy-skript.md)
 
 ### 2.3 Entscheidungen
 
@@ -103,7 +114,6 @@ TODO nummerierte Liste der 8 Schritte
 | MariaDB statt MySQL | MySQL, PostgreSQL | Von Nextcloud empfohlen, direkt als Ubuntu-Paket installierbar |
 | DB-User `'nextcloud'@'%'` | nur IP des Webservers | `db.yaml` bleibt ohne Platzhalter und damit einfach. Der Zugriff wird über die Security Group auf den Webserver beschränkt |
 | Feste Nextcloud-Version 35 | `latest` | Jedes Deploy installiert dieselbe Version. `latest` könnte eine neue Version mit anderen Anforderungen bringen |
-| Feste Zone us-east-1a | beliebige Zone | Nicht jede Zone bietet die t3-Instanztypen an (z.B. us-east-1e) |
 
 ## 3. Inbetriebnahme im Detail
 
@@ -143,7 +153,7 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ### 3.4 Abbau
 
-TODO `./destroy.sh` beschreiben.
+TODO `./skripts/destroy.sh` beschreiben.
 
 ## 4. Konfiguration
 
@@ -160,34 +170,18 @@ Der DB-Server wird beim ersten Start per Cloud-Init mit [`db.yaml`](db.yaml) ein
 | Was | Wie | Warum |
 |---|---|---|
 | MariaDB installieren | `packages: mariadb-server` | Kompatible Datenbank für Nextcloud |
-| Nur interne IP | Private IP mit `hostname -I` auslesen und als `bind-address` in die eigene Datei `99-ip.cnf` schreiben | Standard ist `127.0.0.1`, dann kommt der Webserver nicht hin. So lauscht MariaDB nur im internen Netz. `99-` wird als letzte Datei gelesen und überschreibt den Standard |
+| Nur interne IP | Private IP (`hostname -I`) als `bind-address` in `99-ip.cnf` schreiben | MariaDB lauscht nur im internen Netz. `99-` wird zuletzt gelesen und überschreibt den Standard `127.0.0.1` |
 | Datenbank | `CREATE DATABASE nextcloud` | Hier speichert Nextcloud seine Daten |
 | DB-User | `'nextcloud'@'%'` mit `GRANT ALL` auf `nextcloud.*` | Eigener User statt root, nur Rechte auf die eigene Datenbank |
-| Root-Passwort | `ALTER USER 'root'@'localhost' IDENTIFIED BY ...` als letzter Befehl | Root mit sicherem Passwort. Muss zuletzt kommen, weil danach jeder `mysql`-Befehl als root ein Passwort braucht |
-
-Prüfen auf dem DB-Server:
-
-```bash
-sudo cloud-init status --wait                    # status: done
-sudo ss -tlnp | grep 3306                        # zeigt die private IP, nicht 0.0.0.0
-mysql -u root -p -e "SHOW DATABASES;"            # nur mit Root-Passwort möglich
-```
+| Root-Passwort | `ALTER USER root ...` als letzter Befehl | Danach braucht jeder `mysql`-Befehl als root ein Passwort |
 
 ### 4.3 Sicherheit
 
-| Massnahme | Umsetzung |
-|---|---|
-| DB nur intern erreichbar | MariaDB lauscht nur auf der privaten IP (`bind-address`), Security Group lässt Port 3306 nur vom Webserver zu |
-| Root-Passwort | Langes Passwort, per `ALTER USER` in `db.yaml` gesetzt |
-| Keine Secrets im Repo | `.gitignore` schliesst `*.pem` und `zugangsdaten.txt` aus. Ausnahme: die DB-Passwörter in `db.yaml` (siehe unten) |
-
-Wir haben die Datenbank bewusst so einfach wie möglich gehalten. Dafür nehmen wir folgende Nachteile in Kauf:
-
-| Vereinfachung | Nachteil | Wie wir es absichern |
+| Massnahme | Umsetzung | Bewusste Vereinfachung |
 |---|---|---|
-| DB-User `'nextcloud'@'%'` (von jedem Rechner) statt nur von der IP des Webservers | Der User ist nicht auf einen Rechner beschränkt | Security Group der DB lässt Port 3306 nur vom Webserver zu |
-| Passwörter fest in `db.yaml` statt bei jedem Deploy neu erzeugt | Passwörter sind im öffentlichen Repo sichtbar und bei jedem Deploy gleich | Für ein Schulprojekt mit kurzlebigen Instanzen akzeptiert. Im echten Betrieb würden wir sie in `deploy.sh` zufällig erzeugen (z.B. `openssl rand`) |
-| Keine Nextcloud-Feineinstellungen (z.B. `READ-COMMITTED`) | Nextcloud zeigt evtl. eine Warnung in der Verwaltung | Nextcloud läuft trotzdem, kann als Erweiterung nachgerüstet werden |
+| DB nur intern erreichbar | `bind-address` auf private IP, Port 3306 nur von `web-sg` | DB-User `'nextcloud'@'%'` statt nur Web-IP, abgesichert durch die Security Group |
+| Root-Passwort | Langes Passwort per `ALTER USER` | - |
+| Keine Secrets im Repo | `.gitignore` für `*.pem` | DB-Passwörter stehen in `db.yaml`. Im echten Betrieb würden wir sie zufällig erzeugen (`openssl rand`) |
 
 ## 5. Tests
 
@@ -203,19 +197,29 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
-| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 3 h (Stand 09.12.) |
-| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 3 h (Stand 09.12.) |
-| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 3 h (Stand 09.12.) |
+| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.25 h (Stand 14.12.) |
+| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 3.25 h (Stand 14.12.) |
+| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 5 h (Stand 14.12.) |
 
 ### 7.2 Zeitjournal
 
 | Datum | Dauer | Wer | Tätigkeit |
 |---|---|---|---|
-| 09.12.2026 | 90 min | alle | Projektauftrag und Bewertungskriterien lesen, in AWS und Nextcloud einlesen |
-| 09.12.2026 | 30 min | alle | Aufgaben als To-dos erfassen und verteilen |
-| 09.12.2026 | 60 min | Iago Garcia Bärtsch | Repo-Struktur, db.yaml und README (Datenbank) erstellen |
-| 09.12.2026 | 60 min | Lars Knöpfel | web.yaml erstellen |
-| 09.12.2026 | 60 min | Leandra Gut | deploy.sh und destroy.sh erstellen |
+| 25.11.2026 | 15 min | Lars Knöpfel | GitHub-Repository erstellt, Team eingeladen |
+| 02.12.2026 | 30 min | Iago Garcia Bärtsch | Werkzeuge geprüft (Git Bash, AWS CLI, SSH, OpenSSL, curl) |
+| 09.12.2026 | 90 min | alle | Projektauftrag und Bewertungskriterien gelesen, in AWS und Nextcloud eingelesen |
+| 09.12.2026 | 30 min | alle | Aufgaben als To-dos erfasst und verteilt |
+| 09.12.2026 | 30 min | Iago Garcia Bärtsch | Ordnerstruktur, `.gitignore`, `.gitattributes`, README- und Doku-Vorlagen (PR #2) |
+| 09.12.2026 | 30 min | Iago Garcia Bärtsch | `db.yaml` geschrieben und vereinfacht, README Datenbank und Sicherheit (PR #4) |
+| 09.12.2026 | 45 min | Lars Knöpfel | `web.yaml` geschrieben (PR #1) |
+| 09.12.2026 | 15 min | Lars Knöpfel | Review-Punkte umgesetzt: Prüfsumme, `apache2ctl configtest` |
+| 09.12.2026 | 60 min | Leandra Gut | Einarbeitung AWS CLI, Ablauf `deploy.sh` geplant |
+| 10.12.2026 | 30 min | Leandra Gut | Dokumentation `docs/deploy-skript.md` |
+| 10.12.2026 | 90 min | Leandra Gut | `deploy.sh` geschrieben: Security Groups, Instanzen, Warteschleife (PR #3) |
+| 11.12.2026 | 45 min | Iago Garcia Bärtsch | PR #1 und PR #3 reviewt, Funde ins Problem-Log (P-04 bis P-08) |
+| 14.12.2026 | 60 min | Iago Garcia Bärtsch | Review PR #3, PR #1 freigegeben, README ergänzt, Reflexion |
+| TODO | TODO | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
+| TODO | TODO | alle | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
 
 ### 7.3 Git-Workflow
 
@@ -224,18 +228,7 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 ### 7.4 Commit-Konvention
 
-`<typ>(<bereich>): <beschreibung>` nach [Conventional Commits](https://www.conventionalcommits.org/de/). Vollständige Regeln und Beispiele: [docs/commit-konvention.md](docs/commit-konvention.md)
-
-| Typ | Bedeutung |
-|---|---|
-| feat | neue Funktion |
-| fix | Fehlerbehebung (mit Problem-ID) |
-| docs | Dokumentation |
-| test | Tests |
-| refactor | Umbau ohne neue Funktion |
-| chore | Sonstiges |
-
-Bereiche: `web`, `db`, `deploy`, `readme`, `test`, `log`, `git`
+`<typ>(<bereich>): <beschreibung>` nach [Conventional Commits](https://www.conventionalcommits.org/de/), z.B. `feat(db): mariadb per cloud-init einrichten`. Regeln und Beispiele: [docs/commit-konvention.md](docs/commit-konvention.md)
 
 ## 8. Reflexion
 
@@ -245,21 +238,24 @@ Bereiche: `web`, `db`, `deploy`, `readme`, `test`, `log`, `git`
 |---|---|---|
 | Service in der Cloud funktionstüchtig | TODO | TODO |
 | Infrastructure as Code, einfache Inbetriebnahme | TODO | TODO |
-| Doku in Markdown im Repo | TODO | TODO |
+| Doku in Markdown im Repo | ja | README und `docs/` mit Tabellen, Diagramm und Links |
 | Testfälle mit Screenshots | TODO | TODO |
 
 ### Was gut lief
 
-TODO
+- Klare Aufteilung: Jede Person war für eine Datei verantwortlich (`db.yaml`, `web.yaml`, `deploy.sh`) und hat in einem eigenen Branch gearbeitet.
+- Die Reviews in den Pull Requests haben Fehler gefunden, bevor sie in `main` kamen, z.B. einen vergessenen Platzhalter und einen festen Link in `deploy.sh` (P-04, P-06).
+- Wir haben die Dateien bewusst einfach gehalten, z.B. `db.yaml` ohne Platzhalter. So können alle drei jede Datei erklären.
 
 ### Was wir anders machen würden
 
-TODO
+- Früher mit `deploy.sh` beginnen und früher gemeinsam testen. Erst mit dem Skript konnten wir alles zusammen ausprobieren.
+- Git-Grundlagen vorher üben. Mehrere Probleme kamen von Git und nicht vom Code (P-01 bis P-03).
 
 ### Persönliche Reflexion
 
 #### Iago Garcia Bärtsch
-TODO
+Ich war für `db.yaml`, einen Teil der Organisation und die Abgabe zuständig. Am meisten gelernt habe ich bei der Datenbank: Warum MariaDB mit `bind-address` nur auf der privaten IP lauschen muss und warum das Root-Passwort als letzter Befehl kommt. Meine erste Version war mit KI erstellt und zu kompliziert, darum habe ich sie stark vereinfacht und die Nachteile im README unter "Sicherheit" festgehalten. Schwierig war für mich, mir alle Git-Befehle richtig zu merken und abzutippen. Ich habe Dateien verschoben statt kopiert und eine Datei im falschen Commit gehabt (P-01 bis P-03). Beim nächsten Projekt würde ich früher einen Gesamttest planen, statt jede Datei einzeln fertig zu machen.
 
 #### Lars Knöpfel
 TODO
