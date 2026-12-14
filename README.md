@@ -101,7 +101,6 @@ TODO nummerierte Liste der 8 Schritte
 |---|---|---|
 | Apache statt Nginx | Nginx | Von Nextcloud offiziell dokumentiert, `.htaccess`-Dateien von Nextcloud funktionieren direkt |
 | MariaDB statt MySQL | MySQL, PostgreSQL | Von Nextcloud empfohlen, direkt als Ubuntu-Paket installierbar |
-| Datenverzeichnis ausserhalb Webroot | /var/www/nextcloud/data | Hochgeladene Dateien können nicht direkt über eine URL abgerufen werden |
 | DB-User `'nextcloud'@'%'` | nur IP des Webservers | `db.yaml` bleibt ohne Platzhalter und damit einfach. Der Zugriff wird über die Security Group auf den Webserver beschränkt |
 | Feste Nextcloud-Version 35 | `latest` | Jedes Deploy installiert dieselbe Version. `latest` könnte eine neue Version mit anderen Anforderungen bringen |
 | Feste Zone us-east-1a | beliebige Zone | Nicht jede Zone bietet die t3-Instanztypen an (z.B. us-east-1e) |
@@ -135,7 +134,7 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 | Feld im Assistenten | Wert |
 |---|---|
 | Administrator-Konto | frei wählbar |
-| Datenverzeichnis | aus Skript-Ausgabe |
+| Datenverzeichnis | Standard lassen (`/var/www/nextcloud/data`) |
 | Datenbank | MySQL/MariaDB |
 | Datenbank-Benutzer | `nextcloud` |
 | Datenbank-Passwort | siehe `db.yaml` |
@@ -205,8 +204,8 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
 | Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 3 h (Stand 09.12.) |
-| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 2 h (Stand 09.12.) |
-| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 2 h (Stand 09.12.) |
+| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 3 h (Stand 09.12.) |
+| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 3 h (Stand 09.12.) |
 
 ### 7.2 Zeitjournal
 
@@ -215,6 +214,8 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | 09.12.2026 | 90 min | alle | Projektauftrag und Bewertungskriterien lesen, in AWS und Nextcloud einlesen |
 | 09.12.2026 | 30 min | alle | Aufgaben als To-dos erfassen und verteilen |
 | 09.12.2026 | 60 min | Iago Garcia Bärtsch | Repo-Struktur, db.yaml und README (Datenbank) erstellen |
+| 09.12.2026 | 60 min | Lars Knöpfel | web.yaml erstellen |
+| 09.12.2026 | 60 min | Leandra Gut | deploy.sh und destroy.sh erstellen |
 
 ### 7.3 Git-Workflow
 
