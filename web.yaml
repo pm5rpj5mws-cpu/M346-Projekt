@@ -1,0 +1,40 @@
+#cloud-config
+package_update: true
+packages:
+  - apache2
+  - libapache2-mod-php
+  - php-mysql
+  - php-gd
+  - php-curl
+  - php-mbstring
+  - php-intl
+  - php-xml
+  - php-zip
+  - php-bcmath
+  - php-gmp
+  - php-imagick
+  - bzip2
+write_files:
+  - path: /etc/apache2/sites-available/nextcloud.conf
+    content: |
+      <VirtualHost *:80>
+        DocumentRoot /var/www/nextcloud
+        <Directory /var/www/nextcloud>
+          Require all granted
+          AllowOverride All
+          Options FollowSymLinks MultiViews
+        </Directory>
+      </VirtualHost>
+runcmd:
+  - set -ex
+  - cd /tmp
+  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2
+  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2.sha256
+  - sha256sum -c --ignore-missing latest-35.tar.bz2.sha256
+  - tar -xjf /tmp/latest-35.tar.bz2 -C /var/www/
+  - chown -R www-data:www-data /var/www/nextcloud
+  - a2ensite nextcloud
+  - a2dissite 000-default
+  - a2enmod rewrite headers env dir mime
+  - apache2ctl configtest
+  - systemctl restart apache2
