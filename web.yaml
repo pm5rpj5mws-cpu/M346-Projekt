@@ -35,6 +35,5 @@ runcmd:
   - chown -R www-data:www-data /var/www/nextcloud
   - a2ensite nextcloud
   - a2dissite 000-default
-  - a2enmod rewrite headers env dir mime
-  - apache2ctl configtest
+  - a2enmod rewrite headers
   - systemctl restart apache2
