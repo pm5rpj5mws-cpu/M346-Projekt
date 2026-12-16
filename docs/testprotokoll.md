@@ -17,13 +17,13 @@
 | T1 | `./deploy.sh` läuft ohne Fehler | 16.12.2026 | Lars Knöpfel | bestanden |
 | T2 | Assistent unter `http://<IP>/` | 16.12.2026 | Lars Knöpfel | bestanden |
 | T3 | Installation mit ausgegebenen Daten | 16.12.2026 | Lars Knöpfel | bestanden |
-| T4 | Port 3306 von aussen nicht erreichbar | 16.12.2026 | TODO | bestanden |
-| T5 | Verbindung Web -> DB über private IP | 16.12.2026 | TODO | bestanden |
-| T6 | MariaDB lauscht nur auf privater IP | 16.12.2026 | TODO | bestanden |
+| T4 | Port 3306 von aussen nicht erreichbar | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
+| T5 | Verbindung Web -> DB über private IP | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
+| T6 | MariaDB lauscht nur auf privater IP | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
 | T7 | Root-Login (ohne sudo) nur mit richtigem Passwort | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
 | T8 | Datei hoch- und herunterladen | 16.12.2026 | Lars Knöpfel | bestanden |
 | T9 | destroy.sh und erneutes deploy.sh | 16.12.2026 | Lars Knöpfel | bestanden |
-| T10 | SSH zur DB von aussen gesperrt | 16.12.2026 | TODO | bestanden |
+| T10 | SSH zur DB von aussen gesperrt | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
 
 ---
 
@@ -89,7 +89,7 @@
 | Feld | Inhalt |
 |---|---|
 | Testzeitpunkt | 2026-12-16, 19:58 |
-| Testperson | TODO |
+| Testperson | Iago Garcia Bärtsch |
 | Vorgehen | Nach `bash deploy.sh` vom Laptop aus in PowerShell `Test-NetConnection <öffentliche IP des DB-Servers> -Port 3306` ausgeführt. Gegenprobe: Der Webserver war auf Port 80 und 22 erreichbar |
 | Erwartet | `TcpTestSucceeded : False` |
 | Ergebnis | bestanden |
@@ -108,7 +108,7 @@
 | Feld | Inhalt |
 |---|---|
 | Testzeitpunkt | 2026-12-16, 19:58 |
-| Testperson | TODO |
+| Testperson | Iago Garcia Bärtsch |
 | Vorgehen | Per SSH auf dem Webserver `nc -zv <private IP des DB-Servers> 3306` ausgeführt |
 | Erwartet | `Connection to <private IP> 3306 port [tcp/mysql] succeeded!` |
 | Ergebnis | bestanden |
@@ -127,7 +127,7 @@
 | Feld | Inhalt |
 |---|---|
 | Testzeitpunkt | 2026-12-16, 19:58 |
-| Testperson | TODO |
+| Testperson | Iago Garcia Bärtsch |
 | Vorgehen | Per SSH über den Webserver auf den DB-Server verbunden und `sudo ss -tlnp \| grep 3306` ausgeführt |
 | Erwartet | MariaDB lauscht auf `<private IP>:3306`, nicht auf `0.0.0.0` oder `127.0.0.1` |
 | Ergebnis | bestanden |
@@ -215,7 +215,7 @@
 | Feld | Inhalt |
 |---|---|
 | Testzeitpunkt | 2026-12-16, 19:59 |
-| Testperson | TODO |
+| Testperson | Iago Garcia Bärtsch |
 | Vorgehen | Vom Laptop aus in PowerShell `Test-NetConnection <öffentliche IP des DB-Servers> -Port 22` ausgeführt. Gegenprobe: SSH auf den Webserver funktioniert (T5) |
 | Erwartet | `TcpTestSucceeded : False` |
 | Ergebnis | bestanden |
