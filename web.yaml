@@ -1,5 +1,4 @@
 #cloud-config
-package_update: true
 packages:
   - apache2
   - libapache2-mod-php
@@ -7,12 +6,8 @@ packages:
   - php-gd
   - php-curl
   - php-mbstring
-  - php-intl
   - php-xml
   - php-zip
-  - php-bcmath
-  - php-gmp
-  - php-imagick
   - bzip2
 write_files:
   - path: /etc/apache2/sites-available/nextcloud.conf
@@ -22,14 +17,12 @@ write_files:
         <Directory /var/www/nextcloud>
           Require all granted
           AllowOverride All
-          Options FollowSymLinks MultiViews
         </Directory>
       </VirtualHost>
 runcmd:
   - set -ex
   - cd /tmp
-  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2
-  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2.sha256
+  - wget -q https://download.nextcloud.com/server/releases/latest-35.tar.bz2 https://download.nextcloud.com/server/releases/latest-35.tar.bz2.sha256
   - sha256sum -c --ignore-missing latest-35.tar.bz2.sha256
   - tar -xjf /tmp/latest-35.tar.bz2 -C /var/www/
   - chown -R www-data:www-data /var/www/nextcloud
