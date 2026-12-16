@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | Cloud | AWS Academy Learner Lab, us-east-1 |
-| Getesteter Stand | Commit `5929e5c` (T1, T3, T8, T9), Commit `073b810` (T2) |
-| Browser | TODO |
+| Getesteter Stand | Commit `5929e5c` (T1, T3, T8, T9), Commit `af6282d` (T4, T5, T6, T7, T10), Commit `073b810` (T2) |
+| Browser | Google Chrome |
 
 ## Übersicht
 
@@ -17,13 +17,13 @@
 | T1 | `./deploy.sh` läuft ohne Fehler | 16.12.2026 | Lars Knöpfel | bestanden |
 | T2 | Assistent unter `http://<IP>/` | 16.12.2026 | Lars Knöpfel | bestanden |
 | T3 | Installation mit ausgegebenen Daten | 16.12.2026 | Lars Knöpfel | bestanden |
-| T4 | Port 3306 von aussen nicht erreichbar | TODO | TODO | TODO |
-| T5 | Verbindung Web -> DB über private IP | TODO | TODO | TODO |
-| T6 | MariaDB lauscht nur auf privater IP | TODO | TODO | TODO |
-| T7 | Root-Login (ohne sudo) nur mit richtigem Passwort | TODO | TODO | TODO |
+| T4 | Port 3306 von aussen nicht erreichbar | 16.12.2026 | TODO | bestanden |
+| T5 | Verbindung Web -> DB über private IP | 16.12.2026 | TODO | bestanden |
+| T6 | MariaDB lauscht nur auf privater IP | 16.12.2026 | TODO | bestanden |
+| T7 | Root-Login (ohne sudo) nur mit richtigem Passwort | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
 | T8 | Datei hoch- und herunterladen | 16.12.2026 | Lars Knöpfel | bestanden |
 | T9 | destroy.sh und erneutes deploy.sh | 16.12.2026 | Lars Knöpfel | bestanden |
-| T10 | SSH zur DB von aussen gesperrt | TODO | TODO | TODO |
+| T10 | SSH zur DB von aussen gesperrt | 16.12.2026 | TODO | bestanden |
 
 ---
 
@@ -84,6 +84,82 @@
 
 ---
 
+## T4 - Port 3306 von aussen nicht erreichbar
+
+| Feld | Inhalt |
+|---|---|
+| Testzeitpunkt | 2026-12-16, 19:58 |
+| Testperson | TODO |
+| Vorgehen | Nach `bash deploy.sh` vom Laptop aus in PowerShell `Test-NetConnection <öffentliche IP des DB-Servers> -Port 3306` ausgeführt. Gegenprobe: Der Webserver war auf Port 80 und 22 erreichbar |
+| Erwartet | `TcpTestSucceeded : False` |
+| Ergebnis | bestanden |
+
+![T4](t4-port-3306.png)
+
+*Abbildung T4: Die Verbindung vom Laptop auf Port 3306 des DB-Servers schlägt fehl.*
+
+**Fazit:** Die Datenbank ist aus dem Internet nicht erreichbar. `db-sg` erlaubt Port 3306 nur von `web-sg`.
+**Massnahmen / Empfehlungen:** Keine.
+
+---
+
+## T5 - Verbindung Web -> DB über private IP
+
+| Feld | Inhalt |
+|---|---|
+| Testzeitpunkt | 2026-12-16, 19:58 |
+| Testperson | TODO |
+| Vorgehen | Per SSH auf dem Webserver `nc -zv <private IP des DB-Servers> 3306` ausgeführt |
+| Erwartet | `Connection to <private IP> 3306 port [tcp/mysql] succeeded!` |
+| Ergebnis | bestanden |
+
+![T5](t5-web-db.png)
+
+*Abbildung T5: Der Webserver (`ip-172-31-89-199`) erreicht MariaDB unter der privaten IP `172.31.87.140`.*
+
+**Fazit:** Der Webserver erreicht die Datenbank über das interne Netz. Zusammen mit T4 ist gezeigt, dass der Zugriff nur von dort möglich ist.
+**Massnahmen / Empfehlungen:** Keine.
+
+---
+
+## T6 - MariaDB lauscht nur auf privater IP
+
+| Feld | Inhalt |
+|---|---|
+| Testzeitpunkt | 2026-12-16, 19:58 |
+| Testperson | TODO |
+| Vorgehen | Per SSH über den Webserver auf den DB-Server verbunden und `sudo ss -tlnp \| grep 3306` ausgeführt |
+| Erwartet | MariaDB lauscht auf `<private IP>:3306`, nicht auf `0.0.0.0` oder `127.0.0.1` |
+| Ergebnis | bestanden |
+
+![T6](t6-bind-address.png)
+
+*Abbildung T6: `mariadbd` lauscht nur auf `172.31.87.140:3306`. Das `0.0.0.0:*` rechts davon ist die Gegenseite und bedeutet, dass noch keine Verbindung besteht.*
+
+**Fazit:** Die `bind-address` aus `db.yaml` wirkt. Die Datenbank ist damit doppelt geschützt, durch die Konfiguration und durch die Security Group.
+**Massnahmen / Empfehlungen:** Keine.
+
+---
+
+## T7 - Root-Login (ohne sudo) nur mit richtigem Passwort
+
+| Feld | Inhalt |
+|---|---|
+| Testzeitpunkt | 2026-12-16, 19:54 |
+| Testperson | Iago Garcia Bärtsch |
+| Vorgehen | Auf dem DB-Server als Benutzer `ubuntu` zweimal `mysql -u root -p` ausgeführt, zuerst mit falschem, dann mit richtigem Passwort |
+| Erwartet | Falsches Passwort: `ERROR 1045 (28000): Access denied`. Richtiges Passwort: Prompt `MariaDB [(none)]>` |
+| Ergebnis | bestanden |
+
+![T7](t7-root-login.png)
+
+*Abbildung T7: Der erste Versuch wird abgelehnt, der zweite öffnet MariaDB 10.11.14.*
+
+**Fazit:** Das Root-Passwort aus `db.yaml` ist gesetzt, ohne das richtige Passwort ist kein Login möglich.
+**Massnahmen / Empfehlungen:** Das Passwort steht in `db.yaml` im Repo. Im echten Betrieb würden wir es zufällig erzeugen (siehe README, 4.3 Sicherheit).
+
+---
+
 ## T8 - Datei hoch- und herunterladen
 
 | Feld | Inhalt |
@@ -134,4 +210,19 @@
 
 ---
 
-<!-- Block oben für T4 bis T10 kopieren. Screenshots direkt in docs/ ablegen, z.B. docs/t2-assistent.png -->
+## T10 - SSH zur DB von aussen gesperrt
+
+| Feld | Inhalt |
+|---|---|
+| Testzeitpunkt | 2026-12-16, 19:59 |
+| Testperson | TODO |
+| Vorgehen | Vom Laptop aus in PowerShell `Test-NetConnection <öffentliche IP des DB-Servers> -Port 22` ausgeführt. Gegenprobe: SSH auf den Webserver funktioniert (T5) |
+| Erwartet | `TcpTestSucceeded : False` |
+| Ergebnis | bestanden |
+
+![T10](t10-ssh-db.png)
+
+*Abbildung T10: Die Verbindung vom Laptop auf Port 22 des DB-Servers schlägt fehl.*
+
+**Fazit:** SSH auf den DB-Server ist von aussen gesperrt und nur über den Webserver möglich (siehe T6).
+**Massnahmen / Empfehlungen:** Keine.
