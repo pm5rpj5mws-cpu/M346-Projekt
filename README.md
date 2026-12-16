@@ -1,7 +1,5 @@
 # Nextcloud auf AWS - M346 Projekt
 
-<!-- Hinweis fürs Team: Kommentare wie dieser werden auf GitHub nicht angezeigt. Ersetzt alle TODO und löscht die Kommentare vor der Abgabe. -->
-
 | | |
 |---|---|
 | Modul | M346 Cloudlösungen konzipieren und realisieren |
@@ -10,22 +8,22 @@
 | Lehrperson | Oliver Lux |
 | Abgabe | 16.12.2026 |
 
-Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `skripts/deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
+Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
 
 ## Aufbau des Repos
 
 ```text
 README.md            Hauptdokumentation (dieses Dokument)
-skripts/
-  deploy.sh          erstellt Webserver, DB-Server und Security Groups in AWS
-  destroy.sh         löscht alles wieder
-  util/              Textbausteine für die Ausgabe
+deploy.sh            erstellt Webserver, DB-Server und Security Groups in AWS
+destroy.sh           löscht alles wieder
+gestartet-text       Textbaustein für die Ausgabe von deploy.sh
 web.yaml             Cloud-Init für den Webserver (Apache, PHP, Nextcloud)
 db.yaml              Cloud-Init für den DB-Server (MariaDB)
 docs/
   testprotokoll.md   Testfälle T1-T10 mit Screenshots
   problem-log.md     alle Probleme mit Ursache und Lösung
   deploy-skript.md   Ablauf von deploy.sh
+  destroy-skript.md  Ablauf von destroy.sh
   commit-konvention.md
   *.png              Screenshots und Diagramme
 .gitignore           verhindert, dass Schlüssel und Passwörter ins Repo kommen
@@ -54,16 +52,14 @@ docs/
 ```bash
 git clone https://github.com/pm5rpj5mws-cpu/M346-Projekt.git
 cd M346-Projekt
-./skripts/deploy.sh
+bash deploy.sh
 ```
 
 3. Nach ca. 5-8 Minuten gibt das Skript die URL und die Angaben für den Installationsassistenten aus.
 4. URL im Browser öffnen (`http://`, nicht `https://`) und den Assistenten mit diesen Angaben ausfüllen ([3.3](#33-installationsassistent-ausfüllen)).
-5. Aufräumen: `./skripts/destroy.sh`
+5. Aufräumen: `bash destroy.sh`
 
 ## 2. Architektur
-
-<!-- Diagramm anpassen, falls ihr etwas ändert. Legende nicht vergessen (C4). -->
 
 ```mermaid
 flowchart LR
@@ -133,13 +129,15 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ### 3.2 Installation
 
-1. TODO Schritt
-2. TODO Schritt
+1. Im Learner Lab unter "AWS Details" -> "AWS CLI" -> "Show" den ganzen Block kopieren und in `~/.aws/credentials` speichern. Nach jedem Neustart des Labs sind neue Credentials nötig.
+2. Anmeldung prüfen: `aws sts get-caller-identity` gibt eine Account-Nummer aus.
+3. Repository klonen und in den Ordner `M346-Projekt` wechseln (siehe [Schnellstart](#1-schnellstart)).
+4. `bash deploy.sh` ausführen. Das Skript wartet bis zu 10 Minuten, bis Nextcloud antwortet.
+5. Die Ausgabe stehen lassen: Sie enthält die URL und die Angaben für den Installationsassistenten.
 
-<!-- Screenshot der Skript-Ausgabe einfügen -->
-![Ausgabe deploy.sh](docs/deploy-ausgabe.png)
+![Ausgabe deploy.sh](docs/t1-deploy.png)
 
-*Abbildung 2: TODO*
+*Abbildung 2: Ausgabe von `deploy.sh` mit der URL und den Angaben für den Installationsassistenten.*
 
 ### 3.3 Installationsassistent ausfüllen
 
@@ -155,7 +153,13 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ### 3.4 Abbau
 
-TODO `./skripts/destroy.sh` beschreiben.
+```bash
+bash destroy.sh
+```
+
+Das Skript beendet die Instanzen `web` und `db` und löscht danach `db-sg` und `web-sg`. Die Daten in Nextcloud und in der Datenbank gehen dabei verloren. Das Key Pair `vockey` gehört dem Learner Lab und bleibt bestehen. Das Skript kann mehrfach ausgeführt werden.
+
+Details: [docs/destroy-skript.md](docs/destroy-skript.md)
 
 ## 4. Konfiguration
 
@@ -259,10 +263,10 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Ziel aus dem Auftrag | Erreicht | Bemerkung |
 |---|---|---|
-| Service in der Cloud funktionstüchtig | TODO | TODO |
-| Infrastructure as Code, einfache Inbetriebnahme | TODO | TODO |
+| Service in der Cloud funktionstüchtig | ja | Nextcloud lässt sich installieren und benutzen (T1, T3, T8) |
+| Infrastructure as Code, einfache Inbetriebnahme | ja | Ein Befehl (`bash deploy.sh`), auch nach dem Abbau wiederholbar (T1, T9) |
 | Doku in Markdown im Repo | ja | README und `docs/` mit Tabellen, Diagramm und Links |
-| Testfälle mit Screenshots | TODO | TODO |
+| Testfälle mit Screenshots | ja | T1 bis T10 bestanden, siehe [Testprotokoll](docs/testprotokoll.md) |
 
 ### Was gut lief
 
