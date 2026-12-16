@@ -14,7 +14,7 @@ Jedes Problem sofort eintragen. Im Commit, der es behebt, die ID angeben.
 | P-06 | 11.12. | Review | Fester Link `http://10.10.10.10.10` | Testwert nicht ersetzt | `http://$WEB_IP` | offen |
 | P-07 | 11.12. | Review | DB-Angaben fehlen in der Ausgabe | Anforderung im Auftrag übersehen | Host, Name, User, Passwort ausgeben | offen |
 | P-08 | 11.12. | Review | Zweiter Start scheitert (Security Group existiert) | `destroy.sh` fehlt | `destroy.sh` erstellen | offen |
-| P-09 | 09.12. | Lars | DB-Passwort im Klartext in `web.yaml` (Review PR #1) | DB-Angaben sollten in der Konsole erscheinen | Zeile entfernt, Passwort wird nicht mehr verwendet (bleibt in der Git-History) | gelöst |
+| P-09 | 09.12. | Lars | DB-Passwort im Klartext in `web.yaml` (Review PR #1) | Ich wollte die DB-Angaben für den Installationsassistenten in der Konsole ausgeben. `db.yaml` gab es noch nicht, darum habe ich das Passwort direkt in `web.yaml` geschrieben | Zeile entfernt, Passwort wird nicht mehr verwendet (bleibt in der Git-History) | gelöst |
 | P-10 | 09.12. | Lars | `sha256sum -c` meldet eine fehlende Datei | `.sha256`-Datei enthält auch eine Prüfsumme für `latest-35.metadata` | `sha256sum -c --ignore-missing` | gelöst |
 | P-11 | 09.12. | Lars | Knopf "Update branch" fehlt in der PR | Repo-Einstellung "Always suggest updating pull request branches" ist aus | `main` lokal mit `git pull origin main` in den Branch geholt | gelöst |
 | P-12 | 16.12. | Lars | Branch `docs/webserver` ohne `docs/` und `db.yaml`, PR hätte Konflikt im README | Branch vom alten `feature/web-yaml` erstellt, lokales `main` nicht aktualisiert | Neuer Branch vom aktuellen `main`, Dateien mit `git checkout docs/webserver -- <datei>` übernommen | gelöst |
