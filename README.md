@@ -26,7 +26,7 @@ docs/
   destroy-skript.md  Ablauf von destroy.sh
   commit-konvention.md
   *.png              Screenshots und Diagramme
-.gitignore           verhindert, dass Schlüssel und Passwörter ins Repo kommen
+.gitignore           verhindert, dass Schlüssel und AWS-Credentials ins Repo kommen
 .gitattributes       erzwingt LF-Zeilenenden für .sh und .yaml
 ```
 
@@ -135,7 +135,7 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ![Ausgabe deploy.sh](docs/t1-deploy.png)
 
-*Abbildung 2: Ausgabe von `deploy.sh` mit der URL und den Angaben für den Installationsassistenten.*
+*Abbildung 2: Ausgabe von `deploy.sh` mit der URL und den Angaben für den Installationsassistenten (Stand Test T1). Die aktuelle Version setzt die vier Datenbank-Werte zusätzlich in Anführungszeichen.*
 
 ### 3.3 Installationsassistent ausfüllen
 
@@ -228,8 +228,8 @@ Alle Probleme mit Ursache und Lösung: [docs/problem-log.md](docs/problem-log.md
 
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
-| Iago Garcia Bärtsch | `db.yaml`, Ordnerstruktur und Doku-Vorlagen, Organisation und Abgabe, Reviews der Pull Requests, Problem-Log (P-01 bis P-08, P-13), Tests T4 bis T7 und T10, Doku Architektur, Datenbank und Sicherheit | 5.75 h (Stand 16.12.) |
-| Lars Knöpfel | GitHub-Repository, `web.yaml`, Doku Webserver und Entscheidungen, Tests T1 bis T3, T8 und T9 mit Screenshots, Reviews PR #2 und #4, Problem-Log (P-09 bis P-12) | 7 h (Stand 16.12.) |
+| Iago Garcia Bärtsch | `db.yaml`, Ordnerstruktur und Doku-Vorlagen, Organisation und Abgabe, Reviews der Pull Requests, Problem-Log (P-01 bis P-08, P-13), Tests T4 bis T7 und T10, Doku Architektur, Datenbank und Sicherheit | 6.5 h (Stand 16.12.) |
+| Lars Knöpfel | GitHub-Repository, `web.yaml`, Doku Webserver und Entscheidungen, Tests T1 bis T3, T8 und T9 mit Screenshots, Reviews PR #2 und #4, Problem-Log (P-09 bis P-12) | 7.75 h (Stand 16.12.) |
 | Leandra Gut | `deploy.sh`, `destroy.sh`, Doku `docs/deploy-skript.md` und `docs/destroy-skript.md` | 6.5 h (Stand 16.12.) |
 
 Ursprünglich waren die Tests T1 bis T10 und das Problem-Log bei Leandra eingeplant. Weil Leandra einige Tage krank war und `destroy.sh` erst am letzten Tag fertig wurde (siehe [Reflexion](#leandra-gut)), haben Iago und Lars die Tests übernommen. Jede Person hat das Problem-Log für ihre eigenen Probleme geführt.
@@ -262,6 +262,8 @@ Ursprünglich waren die Tests T1 bis T10 und das Problem-Log bei Leandra eingepl
 | 16.12.2026 | 20 min | Lars Knöpfel | Gekürzte `web.yaml` im Learner Lab getestet, Assistent erscheint |
 | 16.12.2026 | 90 min | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
 | 16.12.2026 | 30 min | Iago Garcia Bärtsch, Lars Knöpfel | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
+| 16.12.2026 | 45 min | Iago Garcia Bärtsch | Doku zu den Tests, README und Skripte aufgeräumt (PR #11, #14), PR #12 und #13 reviewt |
+| 16.12.2026 | 45 min | Lars Knöpfel | Aufgabenverteilung und Hinweis zum Assistenten im README (PR #12, #13), PR #11 und #14 reviewt |
 
 ### 7.3 Git-Workflow
 

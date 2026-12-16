@@ -1,9 +1,13 @@
-### destroy.sh
-#### 1. Instanzen beenden
+# destroy.sh
+
+## 1. Instanzen beenden
+
 - Beenden aller laufenden Instanzen
-### 2. Security Groups löschen
+## 2. Security Groups löschen
+
 - db-sg löschen
 - web-sg löschen
 - Überprüfung
-### 3. Key Pair vockey
+## 3. Key Pair vockey
+
 - Gehört dem Learner Lab und wird nicht gelöscht

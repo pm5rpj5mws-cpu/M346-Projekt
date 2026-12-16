@@ -1,5 +1,3 @@
-# Geheimnisse und generierte Dateien nie committen
+# Geheimnisse nie committen
 *.pem
-zugangsdaten.txt
-.db.rendered.yaml
 .aws/
