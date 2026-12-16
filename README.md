@@ -93,7 +93,7 @@ flowchart LR
 
 ### 2.2 Ablauf deploy.sh
 
-Siehe: [[deploy-skript.md]]
+Siehe: [deploy-skript.md](docs/deploy-skript.md)
 
 ### 2.3 Entscheidungen
 
