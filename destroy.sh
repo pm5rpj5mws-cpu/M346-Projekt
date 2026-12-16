@@ -15,8 +15,7 @@ fi
 
 # 1. Instanzen beenden
 IDS=$(aws ec2 describe-instances \
-  --filters "Name=tag:Project,Values=$PROJECT" \
-            "Name=instance-state-name,Values=pending,running,stopping,stopped" \
+  --filters "Name=tag:Name,Values=web,db" "Name=instance-state-name,Values=pending,running,stopping,stopped" \
   --query 'Reservations[].Instances[].InstanceId' --output text)
 
 if [ -n "$IDS" ]; then
