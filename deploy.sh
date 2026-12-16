@@ -94,7 +94,7 @@ WEB_IP=$(aws ec2 describe-instances --instance-ids $WEB_ID \
 echo "Warte auf den Start von Nextcloud (max. 10 Minuten)"
 for i in $(seq 1 60); do
   if curl -fs --max-time 5 "http://$WEB_IP/status.php" | grep -q '"installed"'; then
-    cat util/gestartet-text
+    cat gestartet-text
     break
   fi
   sleep 10
