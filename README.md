@@ -92,8 +92,6 @@ flowchart LR
 
 ### 2.2 Ablauf deploy.sh
 
-Siehe: [deploy-skript.md](docs/deploy-skript.md)
-
 1. Prüft, ob die AWS CLI installiert und angemeldet ist
 2. Sucht die Default-VPC und das neueste Ubuntu-24.04-Image (AMI)
 3. Erstellt die Security Groups `web-sg` (Port 80 und 22 von überall) und `db-sg` (Port 3306 und 22 nur von `web-sg`)
@@ -215,8 +213,8 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
-| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.25 h (Stand 14.12.) |
-| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 6.5 h (Stand 16.12.) |
+| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.75 h (Stand 16.12.) |
+| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 7 h (Stand 16.12.) |
 | Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 6.5 h (Stand 16.12.) |
 
 ### 7.2 Zeitjournal
