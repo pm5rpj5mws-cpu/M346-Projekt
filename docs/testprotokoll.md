@@ -61,7 +61,7 @@
 *Abbildung T2: Der Nextcloud-Assistent erscheint direkt unter der IP. Als Datenbank wird MySQL/MariaDB angeboten.*
 
 **Fazit:** `web.yaml` installiert Apache, PHP und Nextcloud 35 ohne Fehler, der VirtualHost zeigt direkt auf Nextcloud.
-**Massnahmen / Empfehlungen:** Test mit `deploy.sh` wiederholen, sobald PR #3 gemergt ist (zusammen mit T1). Der Hinweis "Nur MySQL/MariaDB ist verfügbar" ist gewollt, da wir nur `php-mysql` installieren.
+**Massnahmen / Empfehlungen:** Der Test mit `deploy.sh` wurde nach dem Merge von PR #3 in T1 wiederholt und bestanden. Der Hinweis "Nur MySQL/MariaDB ist verfügbar" ist gewollt, da wir nur `php-mysql` installieren.
 
 ---
 
