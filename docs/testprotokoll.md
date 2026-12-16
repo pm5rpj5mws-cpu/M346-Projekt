@@ -31,7 +31,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| Testzeitpunkt | 2026-12-16 |
+| Testzeitpunkt | 2026-12-16, ab 16:05 |
 | Testperson | Lars Knöpfel |
 | Vorgehen | Learner Lab gestartet, Credentials in `~/.aws/credentials` eingetragen, `bash destroy.sh` zum Aufräumen, danach `bash deploy.sh` in Git Bash ausgeführt |
 | Erwartet | Skript endet ohne Fehler, gibt URL und DB-Angaben aus |
@@ -69,7 +69,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| Testzeitpunkt | 2026-12-16 |
+| Testzeitpunkt | 2026-12-16, ab 16:05 |
 | Testperson | Lars Knöpfel |
 | Vorgehen | Nach T1 die ausgegebene URL geöffnet, Administrationskonto gewählt, DB-Benutzer, -Passwort, -Name und private IP des DB-Servers aus der Ausgabe eingetragen, "Installieren" geklickt |
 | Erwartet | Installation läuft durch, danach erscheint das Dashboard von Nextcloud |
@@ -164,7 +164,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| Testzeitpunkt | 2026-12-16 |
+| Testzeitpunkt | 2026-12-16, ab 16:05 |
 | Testperson | Lars Knöpfel |
 | Vorgehen | In "Dateien" eine PDF-Datei (`M346-Projekt-Nextcloud_2026.pdf`) hochgeladen und wieder gelöscht. Nach dem erneuten Deploy (T9) dieselbe Datei nochmals hochgeladen und über "..." -> "Herunterladen" heruntergeladen |
 | Erwartet | Die Datei erscheint nach dem Hochladen in der Liste, lässt sich herunterladen und löschen |
@@ -191,7 +191,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| Testzeitpunkt | 2026-12-16 |
+| Testzeitpunkt | 2026-12-16, ab 16:05 |
 | Testperson | Lars Knöpfel |
 | Vorgehen | Nach T1, T3 und T8 `bash destroy.sh` ausgeführt, direkt danach erneut `bash deploy.sh` |
 | Erwartet | Beide Instanzen werden beendet, `db-sg` und `web-sg` gelöscht. Ein erneutes `deploy.sh` läuft danach ohne Fehler durch |
