@@ -96,6 +96,8 @@ flowchart LR
 
 ### 2.2 Ablauf deploy.sh
 
+Siehe: [deploy-skript.md](docs/deploy-skript.md)
+
 1. Prüft, ob die AWS CLI installiert und angemeldet ist
 2. Sucht die Default-VPC und das neueste Ubuntu-24.04-Image (AMI)
 3. Erstellt die Security Groups `web-sg` (Port 80 und 22 von überall) und `db-sg` (Port 3306 und 22 nur von `web-sg`)
