@@ -246,7 +246,7 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | 16.12.2026 | 20 min | Lars Knöpfel | Reflexion vereinfacht, Problem-Log P-09 bis P-12 |
 | 16.12.2026 | 20 min | Lars Knöpfel | Gekürzte `web.yaml` im Learner Lab getestet, Assistent erscheint |
 | 16.12.2026 | 90 min | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
-| 16.12.2026 | - | Iago Garcia Bärtsch, Lars Knöpfel | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
+| 16.12.2026 | 30 min | Iago Garcia Bärtsch, Lars Knöpfel | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
 
 ### 7.3 Git-Workflow
 
