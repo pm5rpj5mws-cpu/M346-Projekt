@@ -103,8 +103,8 @@ done
 # Angaben für den Nextcloud-Installationsassistenten (Werte aus db.yaml)
 echo "Klicke hier:         http://$WEB_IP"
 echo "Security Groups:     $WEB_SG, $DB_SG"
-echo "Datenbank-Host:      $DB_IP"
-echo "Datenbank-Name:      nextcloud"
-echo "Datenbank-Benutzer:  nextcloud"
-echo "Datenbank-Passwort:  Nc-4fW9zL3hs-2026"
+echo "Datenbank-Host: '$DB_IP'"
+echo "Datenbank-Name: 'nextcloud'"
+echo "Datenbank-Benutzer: 'nextcloud'"
+echo "Datenbank-Passwort: 'Nc-4fW9zL3hs-2026'"
 echo "SSH Webserver:       ssh -i labsuser.pem ubuntu@$WEB_IP"
