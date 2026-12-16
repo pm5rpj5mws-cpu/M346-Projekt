@@ -1,7 +1,5 @@
 # Nextcloud auf AWS - M346 Projekt
 
-<!-- Hinweis fürs Team: Kommentare wie dieser werden auf GitHub nicht angezeigt. Ersetzt alle TODO und löscht die Kommentare vor der Abgabe. -->
-
 | | |
 |---|---|
 | Modul | M346 Cloudlösungen konzipieren und realisieren |
@@ -10,22 +8,22 @@
 | Lehrperson | Oliver Lux |
 | Abgabe | 16.12.2026 |
 
-Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `skripts/deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
+Dieses Repository installiert [Nextcloud](https://nextcloud.com/de/) (Community, Archiv-Variante) automatisiert in der AWS Cloud. Webserver und Datenbank laufen auf getrennten EC2-Instanzen. Nach dem Ausführen von `deploy.sh` erscheint unter der ausgegebenen URL der Installationsassistent.
 
 ## Aufbau des Repos
 
 ```text
 README.md            Hauptdokumentation (dieses Dokument)
-skripts/
-  deploy.sh          erstellt Webserver, DB-Server und Security Groups in AWS
-  destroy.sh         löscht alles wieder
-  util/              Textbausteine für die Ausgabe
+deploy.sh            erstellt Webserver, DB-Server und Security Groups in AWS
+destroy.sh           löscht alles wieder
+gestartet-text       Textbaustein für die Ausgabe von deploy.sh
 web.yaml             Cloud-Init für den Webserver (Apache, PHP, Nextcloud)
 db.yaml              Cloud-Init für den DB-Server (MariaDB)
 docs/
   testprotokoll.md   Testfälle T1-T10 mit Screenshots
   problem-log.md     alle Probleme mit Ursache und Lösung
   deploy-skript.md   Ablauf von deploy.sh
+  destroy-skript.md  Ablauf von destroy.sh
   commit-konvention.md
   *.png              Screenshots und Diagramme
 .gitignore           verhindert, dass Schlüssel und Passwörter ins Repo kommen
@@ -54,16 +52,14 @@ docs/
 ```bash
 git clone https://github.com/pm5rpj5mws-cpu/M346-Projekt.git
 cd M346-Projekt
-./skripts/deploy.sh
+bash deploy.sh
 ```
 
 3. Nach ca. 5-8 Minuten gibt das Skript die URL und die Angaben für den Installationsassistenten aus.
 4. URL im Browser öffnen (`http://`, nicht `https://`) und den Assistenten mit diesen Angaben ausfüllen ([3.3](#33-installationsassistent-ausfüllen)).
-5. Aufräumen: `./skripts/destroy.sh`
+5. Aufräumen: `bash destroy.sh`
 
 ## 2. Architektur
-
-<!-- Diagramm anpassen, falls ihr etwas ändert. Legende nicht vergessen (C4). -->
 
 ```mermaid
 flowchart LR
@@ -95,8 +91,6 @@ flowchart LR
 | db-sg | TCP 22 | web-sg | SSH zur DB nur über den Webserver |
 
 ### 2.2 Ablauf deploy.sh
-
-Siehe: [deploy-skript.md](docs/deploy-skript.md)
 
 1. Prüft, ob die AWS CLI installiert und angemeldet ist
 2. Sucht die Default-VPC und das neueste Ubuntu-24.04-Image (AMI)
@@ -133,13 +127,15 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ### 3.2 Installation
 
-1. TODO Schritt
-2. TODO Schritt
+1. Im Learner Lab unter "AWS Details" -> "AWS CLI" -> "Show" den ganzen Block kopieren und in `~/.aws/credentials` speichern. Nach jedem Neustart des Labs sind neue Credentials nötig.
+2. Anmeldung prüfen: `aws sts get-caller-identity` gibt eine Account-Nummer aus.
+3. Repository klonen und in den Ordner `M346-Projekt` wechseln (siehe [Schnellstart](#1-schnellstart)).
+4. `bash deploy.sh` ausführen. Das Skript wartet bis zu 10 Minuten, bis Nextcloud antwortet.
+5. Die Ausgabe stehen lassen: Sie enthält die URL und die Angaben für den Installationsassistenten.
 
-<!-- Screenshot der Skript-Ausgabe einfügen -->
-![Ausgabe deploy.sh](docs/deploy-ausgabe.png)
+![Ausgabe deploy.sh](docs/t1-deploy.png)
 
-*Abbildung 2: TODO*
+*Abbildung 2: Ausgabe von `deploy.sh` mit der URL und den Angaben für den Installationsassistenten.*
 
 ### 3.3 Installationsassistent ausfüllen
 
@@ -155,7 +151,13 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ### 3.4 Abbau
 
-TODO `./skripts/destroy.sh` beschreiben.
+```bash
+bash destroy.sh
+```
+
+Das Skript beendet die Instanzen `web` und `db` und löscht danach `db-sg` und `web-sg`. Die Daten in Nextcloud und in der Datenbank gehen dabei verloren. Das Key Pair `vockey` gehört dem Learner Lab und bleibt bestehen. Das Skript kann mehrfach ausgeführt werden.
+
+Details: [docs/destroy-skript.md](docs/destroy-skript.md)
 
 ## 4. Konfiguration
 
@@ -199,7 +201,20 @@ Der DB-Server wird beim ersten Start per Cloud-Init mit [`db.yaml`](db.yaml) ein
 
 ## 5. Tests
 
-Übersicht, Details und Screenshots in [docs/testprotokoll.md](docs/testprotokoll.md).
+Alle zehn Testfälle wurden am 16.12.2026 durchgeführt und bestanden. Vorgehen, Screenshots und Massnahmen stehen im [Testprotokoll](docs/testprotokoll.md).
+
+| Test | Testfall | Testperson | Ergebnis | Fazit |
+|---|---|---|---|---|
+| [T1](docs/testprotokoll.md#t1---deploy-skript-läuft-ohne-fehler) | `deploy.sh` läuft ohne Fehler | Lars Knöpfel | bestanden | Server und Security Groups werden automatisch erstellt |
+| [T2](docs/testprotokoll.md#t2---assistent-unter-httpip) | Assistent unter `http://<IP>/` | Lars Knöpfel | bestanden | Assistent erscheint direkt unter der IP |
+| [T3](docs/testprotokoll.md#t3---installation-mit-ausgegebenen-daten) | Installation mit ausgegebenen Daten | Lars Knöpfel | bestanden | Die Angaben aus `deploy.sh` stimmen |
+| [T4](docs/testprotokoll.md#t4---port-3306-von-aussen-nicht-erreichbar) | Port 3306 von aussen nicht erreichbar | Iago Garcia Bärtsch | bestanden | DB ist aus dem Internet gesperrt |
+| [T5](docs/testprotokoll.md#t5---verbindung-web---db-über-private-ip) | Verbindung Web -> DB über private IP | Iago Garcia Bärtsch | bestanden | Webserver erreicht die DB intern |
+| [T6](docs/testprotokoll.md#t6---mariadb-lauscht-nur-auf-privater-ip) | MariaDB lauscht nur auf privater IP | Iago Garcia Bärtsch | bestanden | `bind-address` wirkt |
+| [T7](docs/testprotokoll.md#t7---root-login-ohne-sudo-nur-mit-richtigem-passwort) | Root-Login nur mit richtigem Passwort | Iago Garcia Bärtsch | bestanden | Falsches Passwort wird abgelehnt |
+| [T8](docs/testprotokoll.md#t8---datei-hoch--und-herunterladen) | Datei hoch- und herunterladen | Lars Knöpfel | bestanden | Nextcloud ist benutzbar |
+| [T9](docs/testprotokoll.md#t9---destroysh-und-erneutes-deploysh) | `destroy.sh` und erneutes `deploy.sh` | Lars Knöpfel | bestanden | Abbau und Neuaufbau funktionieren |
+| [T10](docs/testprotokoll.md#t10---ssh-zur-db-von-aussen-gesperrt) | SSH zur DB von aussen gesperrt | Iago Garcia Bärtsch | bestanden | SSH geht nur über den Webserver |
 
 ## 6. Probleme und Lösungen
 
@@ -211,9 +226,9 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
-| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.25 h (Stand 14.12.) |
-| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 6.5 h (Stand 16.12.) |
-| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 5 h (Stand 14.12.) |
+| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.75 h (Stand 16.12.) |
+| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 7 h (Stand 16.12.) |
+| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 6.5 h (Stand 16.12.) |
 
 ### 7.2 Zeitjournal
 
@@ -241,8 +256,8 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | 16.12.2026 | 20 min | Lars Knöpfel | `web.yaml` nach Review gekürzt, README 4.1 angepasst |
 | 16.12.2026 | 20 min | Lars Knöpfel | Reflexion vereinfacht, Problem-Log P-09 bis P-12 |
 | 16.12.2026 | 20 min | Lars Knöpfel | Gekürzte `web.yaml` im Learner Lab getestet, Assistent erscheint |
-| TODO | TODO | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
-| TODO | TODO | alle | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
+| 16.12.2026 | 90 min | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
+| 16.12.2026 | 30 min | Iago Garcia Bärtsch, Lars Knöpfel | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
 
 ### 7.3 Git-Workflow
 
@@ -259,10 +274,10 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Ziel aus dem Auftrag | Erreicht | Bemerkung |
 |---|---|---|
-| Service in der Cloud funktionstüchtig | TODO | TODO |
-| Infrastructure as Code, einfache Inbetriebnahme | TODO | TODO |
+| Service in der Cloud funktionstüchtig | ja | Nextcloud lässt sich installieren und benutzen (T1, T3, T8) |
+| Infrastructure as Code, einfache Inbetriebnahme | ja | Ein Befehl (`bash deploy.sh`), auch nach dem Abbau wiederholbar (T1, T9) |
 | Doku in Markdown im Repo | ja | README und `docs/` mit Tabellen, Diagramm und Links |
-| Testfälle mit Screenshots | TODO | TODO |
+| Testfälle mit Screenshots | ja | T1 bis T10 bestanden, siehe [Testprotokoll](docs/testprotokoll.md) |
 
 ### Was gut lief
 
