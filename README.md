@@ -217,7 +217,7 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 |---|---|---|
 | Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.25 h (Stand 14.12.) |
 | Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 6.5 h (Stand 16.12.) |
-| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 5 h (Stand 14.12.) |
+| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 6.5 h (Stand 16.12.) |
 
 ### 7.2 Zeitjournal
 
@@ -245,8 +245,8 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | 16.12.2026 | 20 min | Lars Knöpfel | `web.yaml` nach Review gekürzt, README 4.1 angepasst |
 | 16.12.2026 | 20 min | Lars Knöpfel | Reflexion vereinfacht, Problem-Log P-09 bis P-12 |
 | 16.12.2026 | 20 min | Lars Knöpfel | Gekürzte `web.yaml` im Learner Lab getestet, Assistent erscheint |
-| TODO | TODO | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
-| TODO | TODO | alle | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
+| 16.12.2026 | 90 min | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
+| 16.12.2026 | - | Iago Garcia Bärtsch, Lars Knöpfel | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
 
 ### 7.3 Git-Workflow
 
