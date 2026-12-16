@@ -5,7 +5,5 @@
 - db-sg löschen
 - web-sg löschen
 - Überprüfung
-### 3. Lokale Dateien löschen
-- Lokale Dateien löschen
-### 4. Key Pair vockey
+### 3. Key Pair vockey
 - Gehört dem Learner Lab und wird nicht gelöscht

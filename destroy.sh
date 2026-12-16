@@ -3,9 +3,6 @@
 # Das Key Pair vockey wird nicht gelöscht.
 
 export AWS_DEFAULT_REGION=us-east-1
-PROJECT=m346-nextcloud
-
-cd "$(dirname "${BASH_SOURCE[0]}")"
 
 if ! aws sts get-caller-identity >/dev/null 2>&1
 then
@@ -39,6 +36,4 @@ for NAME in db-sg web-sg; do
   fi
 done
 
-# 3. Lokale Dateien
-rm -f zugangsdaten.txt db-rendered.yaml
 echo "Fertig"

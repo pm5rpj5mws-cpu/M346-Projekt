@@ -14,7 +14,7 @@
 
 | ID | Testfall | Datum | Testperson | Ergebnis |
 |---|---|---|---|---|
-| T1 | `./deploy.sh` läuft ohne Fehler | 16.12.2026 | Lars Knöpfel | bestanden |
+| T1 | `bash deploy.sh` läuft ohne Fehler | 16.12.2026 | Lars Knöpfel | bestanden |
 | T2 | Assistent unter `http://<IP>/` | 16.12.2026 | Lars Knöpfel | bestanden |
 | T3 | Installation mit ausgegebenen Daten | 16.12.2026 | Lars Knöpfel | bestanden |
 | T4 | Port 3306 von aussen nicht erreichbar | 16.12.2026 | Iago Garcia Bärtsch | bestanden |
