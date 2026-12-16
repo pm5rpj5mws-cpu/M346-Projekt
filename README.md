@@ -210,7 +210,7 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
 | Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.25 h (Stand 14.12.) |
-| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 3.25 h (Stand 14.12.) |
+| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 6.5 h (Stand 16.12.) |
 | Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 5 h (Stand 14.12.) |
 
 ### 7.2 Zeitjournal
@@ -224,12 +224,21 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 | 09.12.2026 | 30 min | Iago Garcia Bärtsch | Ordnerstruktur, `.gitignore`, `.gitattributes`, README- und Doku-Vorlagen (PR #2) |
 | 09.12.2026 | 30 min | Iago Garcia Bärtsch | `db.yaml` geschrieben und vereinfacht, README Datenbank und Sicherheit (PR #4) |
 | 09.12.2026 | 45 min | Lars Knöpfel | `web.yaml` geschrieben (PR #1) |
-| 09.12.2026 | 15 min | Lars Knöpfel | Review-Punkte umgesetzt: Prüfsumme, `apache2ctl configtest` |
+| 09.12.2026 | 15 min | Lars Knöpfel | PR #2 (Ordnerstruktur) reviewt |
+| 09.12.2026 | 20 min | Lars Knöpfel | Review-Punkte PR #1 umgesetzt: Passwort und `DB_IP` entfernt, `set -ex`, feste Version 35 (P-09) |
+| 09.12.2026 | 15 min | Lars Knöpfel | Review-Punkte umgesetzt: Prüfsumme, `apache2ctl configtest` (P-10) |
+| 09.12.2026 | 15 min | Lars Knöpfel | `main` lokal in den Branch geholt, weil "Update branch" fehlt (P-11) |
 | 09.12.2026 | 60 min | Leandra Gut | Einarbeitung AWS CLI, Ablauf `deploy.sh` geplant |
 | 10.12.2026 | 30 min | Leandra Gut | Dokumentation `docs/deploy-skript.md` |
 | 10.12.2026 | 90 min | Leandra Gut | `deploy.sh` geschrieben: Security Groups, Instanzen, Warteschleife (PR #3) |
 | 11.12.2026 | 45 min | Iago Garcia Bärtsch | PR #1 und PR #3 reviewt, Funde ins Problem-Log (P-04 bis P-08) |
 | 14.12.2026 | 60 min | Iago Garcia Bärtsch | Review PR #3, PR #1 freigegeben, README ergänzt, Reflexion |
+| 15.12.2026 | 25 min | Lars Knöpfel | PR #4 (`db.yaml`) reviewt |
+| 16.12.2026 | 45 min | Lars Knöpfel | README 4.1 Webserver, Begründungen in 2.3, Reflexion (PR #5) |
+| 16.12.2026 | 20 min | Lars Knöpfel | Branch neu vom aktuellen `main` erstellt (P-12) |
+| 16.12.2026 | 20 min | Lars Knöpfel | `web.yaml` nach Review gekürzt, README 4.1 angepasst |
+| 16.12.2026 | 20 min | Lars Knöpfel | Reflexion vereinfacht, Problem-Log P-09 bis P-12 |
+| 16.12.2026 | 20 min | Lars Knöpfel | Gekürzte `web.yaml` im Learner Lab getestet, Assistent erscheint |
 | TODO | TODO | Leandra Gut | Review-Punkte in `deploy.sh` umsetzen, `destroy.sh` |
 | TODO | TODO | alle | Gesamttest T1-T10 im Learner Lab, Testprotokoll |
 
@@ -270,7 +279,7 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 Ich war für `db.yaml`, einen Teil der Organisation und die Abgabe zuständig. Am meisten gelernt habe ich bei der Datenbank: Warum MariaDB mit `bind-address` nur auf der privaten IP lauschen muss und warum das Root-Passwort als letzter Befehl kommt. Meine erste Version war mit KI erstellt und zu kompliziert, darum habe ich sie stark vereinfacht und die Nachteile im README unter "Sicherheit" festgehalten. Schwierig war für mich, mir alle Git-Befehle richtig zu merken und abzutippen. Ich habe Dateien verschoben statt kopiert und eine Datei im falschen Commit gehabt (P-01 bis P-03). Beim nächsten Projekt würde ich früher einen Gesamttest planen, statt jede Datei einzeln fertig zu machen.
 
 #### Lars Knöpfel
-Ich war für `web.yaml` und die Doku des Webservers zuständig. Meine erste Version lief zwar, hatte aber Schwächen, die erst im Review sichtbar wurden: Das DB-Passwort stand im Klartext in der Datei, es gab einen Platzhalter `DB_IP`, den kein Skript ersetzt hat, und mit `latest.zip` wäre bei jedem Deploy vielleicht eine andere Version installiert worden. Gelernt habe ich, dass ein gelöschtes Passwort in der Git-History sichtbar bleibt und darum nicht mehr verwendet werden darf. Ausserdem habe ich gesehen, wie viel `set -ex` bei der Fehlersuche bringt. Beim Prüfsummen-Check bin ich darauf gestossen, dass die `.sha256`-Datei zwei Zeilen enthält, deshalb brauchte es `--ignore-missing`. Bei Git war für mich neu, Commits zusammenzufassen und mit `--force-with-lease` zu pushen, und dass der Knopf "Update branch" nicht immer angezeigt wird. Für Erklärungen und Git-Befehle habe ich ein KI-Tool genutzt, jede Zeile in `web.yaml` kann ich aber selbst erklären. Beim nächsten Projekt würde ich früher einen Pull Request öffnen und meine Datei früher zusammen mit `deploy.sh` testen.
+Ich habe die `web.yaml` geschrieben und den Webserver dokumentiert. Meine erste Version hat zwar funktioniert, aber im Review hat Iago einige Fehler gefunden, zum Beispiel ein Passwort, das direkt in der Datei stand. Dabei habe ich gelernt, dass man so etwas nicht einfach wieder löschen kann, weil es in Git trotzdem gespeichert bleibt. Am Anfang fand ich die vielen Review-Kommentare etwas mühsam, aber am Ende war die Datei viel besser und auch kürzer. Bei Git hatte ich am meisten Mühe, zum Beispiel als der Knopf "Update branch" gefehlt hat (P-11) und als mein Branch nicht auf dem neusten Stand war (P-12). Bei Erklärungen und Git-Befehlen hat mir ein KI-Tool geholfen. Allgemein habe ich gemerkt, dass es in einem Gruppenprojekt wichtig ist, dass jemand anderes den eigenen Teil anschaut, und dass man gut absprechen muss, wer was macht. Beim nächsten Projekt würde ich früher anfangen und meinen Teil früher zusammen mit den anderen testen, nicht erst am Schluss.
 
 #### Leandra Gut
 TODO
