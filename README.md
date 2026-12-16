@@ -110,10 +110,10 @@ Details: [docs/deploy-skript.md](docs/deploy-skript.md)
 
 | Entscheidung | Alternativen | Begründung |
 |---|---|---|
-| Apache statt Nginx | Nginx | Von Nextcloud offiziell dokumentiert, `.htaccess`-Dateien von Nextcloud funktionieren direkt |
+| Apache statt Nginx | Nginx | Von Nextcloud offiziell empfohlen und dokumentiert. Die `.htaccess`-Dateien von Nextcloud (Schutz des Datenverzeichnisses, schöne URLs) wirken mit `AllowOverride All` direkt. PHP läuft über `libapache2-mod-php` ohne zusätzlichen Dienst. Nginx bräuchte PHP-FPM und eine lange eigene Konfiguration |
 | MariaDB statt MySQL | MySQL, PostgreSQL | Von Nextcloud empfohlen, direkt als Ubuntu-Paket installierbar |
 | DB-User `'nextcloud'@'%'` | nur IP des Webservers | `db.yaml` bleibt ohne Platzhalter und damit einfach. Der Zugriff wird über die Security Group auf den Webserver beschränkt |
-| Feste Nextcloud-Version 35 | `latest` | Jedes Deploy installiert dieselbe Version. `latest` könnte eine neue Version mit anderen Anforderungen bringen |
+| Feste Nextcloud-Version 35 | `latest` | Jedes Deploy installiert dieselbe Version, Tests bleiben wiederholbar. `latest` könnte eine neue Version mit anderen Anforderungen (z.B. neuere PHP-Version) bringen. Für die feste Version gibt es eine Prüfsummen-Datei, mit der `web.yaml` den Download kontrolliert |
 
 ## 3. Inbetriebnahme im Detail
 
@@ -159,9 +159,21 @@ TODO `./skripts/destroy.sh` beschreiben.
 
 ### 4.1 Webserver
 
-<!-- Was macht web.yaml und warum? Tabelle Was / Wie / Warum. -->
+Der Webserver wird beim ersten Start per Cloud-Init mit [`web.yaml`](web.yaml) eingerichtet. Die Datei enthält keine Passwörter und keine IPs, `deploy.sh` übergibt sie unverändert als User-Data. Die Verbindung zur Datenbank wird erst im Installationsassistenten eingetragen.
 
-TODO
+| Was | Wie | Warum |
+|---|---|---|
+| Apache und PHP installieren | `packages: apache2, libapache2-mod-php` | Apache führt PHP direkt aus, kein zusätzlicher Dienst nötig. Die Paketliste aktualisiert Cloud-Init vor der Installation selbst, `package_update` braucht es nicht |
+| PHP-Module | `php-mysql`, `-gd`, `-curl`, `-mbstring`, `-xml`, `-zip` | Die von Nextcloud verlangten Module. `php-mysql` braucht es für die Verbindung zu MariaDB. Nur empfohlene Module (`intl`, `bcmath`, `gmp`, `imagick`) lassen wir bewusst weg: Der Server startet schneller, Nextcloud zeigt dafür in der Verwaltung Hinweise an |
+| Entpacken | `bzip2` | Wird von `tar -xj` für das `.tar.bz2`-Archiv gebraucht |
+| Fehler sichtbar machen | `set -ex` als erster `runcmd`-Befehl | Jeder Befehl erscheint im Log `/var/log/cloud-init-output.log`, beim ersten Fehler bricht das Skript ab |
+| Nextcloud herunterladen | `latest-35.tar.bz2` von `download.nextcloud.com` | Feste Version, Archiv-Variante wie im Auftrag verlangt (kein Docker, kein Web Installer) |
+| Download prüfen (beide Dateien mit einem `wget`) | `sha256sum -c --ignore-missing latest-35.tar.bz2.sha256` | Ein beschädigter oder manipulierter Download wird nicht installiert. `--ignore-missing`, weil die Datei auch eine Prüfsumme für `latest-35.metadata` enthält, die wir nicht laden |
+| Entpacken und Rechte | `tar -xjf ... -C /var/www/`, `chown -R www-data:www-data` | Apache läuft als `www-data` und muss in den Ordner schreiben können (Konfiguration, Daten) |
+| VirtualHost | `nextcloud.conf` mit `DocumentRoot /var/www/nextcloud`, `AllowOverride All` | Der Assistent erscheint direkt unter `http://<IP>/`. `AllowOverride All` aktiviert die `.htaccess`-Regeln von Nextcloud. `FollowSymLinks` setzt Apache für `/var/www` schon standardmässig |
+| Seite aktivieren | `a2ensite nextcloud`, `a2dissite 000-default` | Die Ubuntu-Standardseite würde sonst unter `/` erscheinen |
+| Apache-Module | `a2enmod rewrite headers` | Von Nextcloud verlangt. `env`, `dir` und `mime` sind bei Ubuntu schon aktiv |
+| Apache neu starten | `systemctl restart apache2` | Lädt Seite und Module. Bei einem Fehler in der Konfiguration bricht `set -ex` das Skript ab |
 
 ### 4.2 Datenbank
 
@@ -258,7 +270,7 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 Ich war für `db.yaml`, einen Teil der Organisation und die Abgabe zuständig. Am meisten gelernt habe ich bei der Datenbank: Warum MariaDB mit `bind-address` nur auf der privaten IP lauschen muss und warum das Root-Passwort als letzter Befehl kommt. Meine erste Version war mit KI erstellt und zu kompliziert, darum habe ich sie stark vereinfacht und die Nachteile im README unter "Sicherheit" festgehalten. Schwierig war für mich, mir alle Git-Befehle richtig zu merken und abzutippen. Ich habe Dateien verschoben statt kopiert und eine Datei im falschen Commit gehabt (P-01 bis P-03). Beim nächsten Projekt würde ich früher einen Gesamttest planen, statt jede Datei einzeln fertig zu machen.
 
 #### Lars Knöpfel
-TODO
+Ich war für `web.yaml` und die Doku des Webservers zuständig. Meine erste Version lief zwar, hatte aber Schwächen, die erst im Review sichtbar wurden: Das DB-Passwort stand im Klartext in der Datei, es gab einen Platzhalter `DB_IP`, den kein Skript ersetzt hat, und mit `latest.zip` wäre bei jedem Deploy vielleicht eine andere Version installiert worden. Gelernt habe ich, dass ein gelöschtes Passwort in der Git-History sichtbar bleibt und darum nicht mehr verwendet werden darf. Ausserdem habe ich gesehen, wie viel `set -ex` bei der Fehlersuche bringt. Beim Prüfsummen-Check bin ich darauf gestossen, dass die `.sha256`-Datei zwei Zeilen enthält, deshalb brauchte es `--ignore-missing`. Bei Git war für mich neu, Commits zusammenzufassen und mit `--force-with-lease` zu pushen, und dass der Knopf "Update branch" nicht immer angezeigt wird. Für Erklärungen und Git-Befehle habe ich ein KI-Tool genutzt, jede Zeile in `web.yaml` kann ich aber selbst erklären. Beim nächsten Projekt würde ich früher einen Pull Request öffnen und meine Datei früher zusammen mit `deploy.sh` testen.
 
 #### Leandra Gut
 TODO
