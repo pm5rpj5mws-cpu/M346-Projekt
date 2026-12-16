@@ -226,9 +226,11 @@ Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/p
 
 | Person | Aufgaben | Zeitaufwand |
 |---|---|---|
-| Iago Garcia Bärtsch | db.yaml, Organisation, Abgabe, Doku Architektur und Datenbank | 5.75 h (Stand 16.12.) |
-| Lars Knöpfel | web.yaml, Test durch Lehrperson vorbereiten, Doku Webserver | 7 h (Stand 16.12.) |
-| Leandra Gut | deploy.sh, destroy.sh, Tests T1-T10, Problem-Log | 6.5 h (Stand 16.12.) |
+| Iago Garcia Bärtsch | `db.yaml`, Ordnerstruktur und Doku-Vorlagen, Organisation und Abgabe, Reviews der Pull Requests, Problem-Log (P-01 bis P-08), Tests T4 bis T7 und T10, Doku Architektur, Datenbank und Sicherheit | 5.75 h (Stand 16.12.) |
+| Lars Knöpfel | GitHub-Repository, `web.yaml`, Doku Webserver und Entscheidungen, Tests T1 bis T3, T8 und T9 mit Screenshots, Reviews PR #2 und #4, Problem-Log (P-09 bis P-12) | 7 h (Stand 16.12.) |
+| Leandra Gut | `deploy.sh`, `destroy.sh`, Doku `docs/deploy-skript.md` und `docs/destroy-skript.md` | 6.5 h (Stand 16.12.) |
+
+Ursprünglich waren die Tests T1 bis T10 und das Problem-Log bei Leandra eingeplant. Weil Leandra einige Tage krank war und `destroy.sh` erst am letzten Tag fertig wurde (siehe [Reflexion](#leandra-gut)), haben Iago und Lars die Tests übernommen. Jede Person hat das Problem-Log für ihre eigenen Probleme geführt.
 
 ### 7.2 Zeitjournal
 
