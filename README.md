@@ -135,7 +135,7 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 
 ![Ausgabe deploy.sh](docs/t1-deploy.png)
 
-*Abbildung 2: Ausgabe von `deploy.sh` mit der URL und den Angaben für den Installationsassistenten.*
+*Abbildung 2: Ausgabe von `deploy.sh` mit der URL und den Angaben für den Installationsassistenten (Stand Test T1). Die aktuelle Version setzt die vier Datenbank-Werte zusätzlich in Anführungszeichen.*
 
 ### 3.3 Installationsassistent ausfüllen
 
