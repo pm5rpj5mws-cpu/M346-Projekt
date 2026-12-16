@@ -201,7 +201,20 @@ Der DB-Server wird beim ersten Start per Cloud-Init mit [`db.yaml`](db.yaml) ein
 
 ## 5. Tests
 
-Übersicht, Details und Screenshots in [docs/testprotokoll.md](docs/testprotokoll.md).
+Alle zehn Testfälle wurden am 16.12.2026 durchgeführt und bestanden. Vorgehen, Screenshots und Massnahmen stehen im [Testprotokoll](docs/testprotokoll.md).
+
+| Test | Testfall | Testperson | Ergebnis | Fazit |
+|---|---|---|---|---|
+| [T1](docs/testprotokoll.md#t1---deploy-skript-läuft-ohne-fehler) | `deploy.sh` läuft ohne Fehler | Lars Knöpfel | bestanden | Server und Security Groups werden automatisch erstellt |
+| [T2](docs/testprotokoll.md#t2---assistent-unter-httpip) | Assistent unter `http://<IP>/` | Lars Knöpfel | bestanden | Assistent erscheint direkt unter der IP |
+| [T3](docs/testprotokoll.md#t3---installation-mit-ausgegebenen-daten) | Installation mit ausgegebenen Daten | Lars Knöpfel | bestanden | Die Angaben aus `deploy.sh` stimmen |
+| [T4](docs/testprotokoll.md#t4---port-3306-von-aussen-nicht-erreichbar) | Port 3306 von aussen nicht erreichbar | Iago Garcia Bärtsch | bestanden | DB ist aus dem Internet gesperrt |
+| [T5](docs/testprotokoll.md#t5---verbindung-web---db-über-private-ip) | Verbindung Web -> DB über private IP | Iago Garcia Bärtsch | bestanden | Webserver erreicht die DB intern |
+| [T6](docs/testprotokoll.md#t6---mariadb-lauscht-nur-auf-privater-ip) | MariaDB lauscht nur auf privater IP | Iago Garcia Bärtsch | bestanden | `bind-address` wirkt |
+| [T7](docs/testprotokoll.md#t7---root-login-ohne-sudo-nur-mit-richtigem-passwort) | Root-Login nur mit richtigem Passwort | Iago Garcia Bärtsch | bestanden | Falsches Passwort wird abgelehnt |
+| [T8](docs/testprotokoll.md#t8---datei-hoch--und-herunterladen) | Datei hoch- und herunterladen | Lars Knöpfel | bestanden | Nextcloud ist benutzbar |
+| [T9](docs/testprotokoll.md#t9---destroysh-und-erneutes-deploysh) | `destroy.sh` und erneutes `deploy.sh` | Lars Knöpfel | bestanden | Abbau und Neuaufbau funktionieren |
+| [T10](docs/testprotokoll.md#t10---ssh-zur-db-von-aussen-gesperrt) | SSH zur DB von aussen gesperrt | Iago Garcia Bärtsch | bestanden | SSH geht nur über den Webserver |
 
 ## 6. Probleme und Lösungen
 
