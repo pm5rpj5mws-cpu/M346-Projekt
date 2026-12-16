@@ -145,9 +145,11 @@ Region und alle IDs ermittelt das Skript selbst, es muss nichts angepasst werden
 | Datenverzeichnis | Standard lassen (`/var/www/nextcloud/data`) |
 | Datenbank | MySQL/MariaDB |
 | Datenbank-Benutzer | `nextcloud` |
-| Datenbank-Passwort | siehe `db.yaml` |
+| Datenbank-Passwort | aus Skript-Ausgabe (steht auch in `db.yaml`) |
 | Datenbank-Name | `nextcloud` |
-| Datenbank-Host | aus Skript-Ausgabe (private IP) |
+| Datenbank-Host | aus Skript-Ausgabe (private IP `172.31.…`) |
+
+> **Wichtig:** Die Werte **ohne die Anführungszeichen** `'...'` und ohne Leerzeichen davor oder danach eintragen. `deploy.sh` setzt die Anführungszeichen nur, damit man sieht, wo ein Wert anfängt und aufhört. Wird ein Leerzeichen oder Anführungszeichen mitkopiert, meldet der Assistent `Access denied for user`.
 
 ### 3.4 Abbau
 
@@ -218,7 +220,7 @@ Alle zehn Testfälle wurden am 16.12.2026 durchgeführt und bestanden. Vorgehen,
 
 ## 6. Probleme und Lösungen
 
-Alle Probleme mit Ursache, Lösung und Begründung: [docs/problem-log.md](docs/problem-log.md)
+Alle Probleme mit Ursache und Lösung: [docs/problem-log.md](docs/problem-log.md)
 
 ## 7. Projektorganisation
 
