@@ -48,7 +48,7 @@ Beispiel: `feat(db): bind-address auf private ip setzen`
 2. **Nur Getestetes committen.** Ein kaputter Stand auf `main` blockiert alle.
 3. **Problem-ID angeben**, wenn ein Commit ein Problem aus dem Problem-Log löst: `(P-12)` am Ende.
 4. **Eigener Account:** Jede Person committet mit ihrem eigenen GitHub-Account (`git config user.name` und `user.email` prüfen).
-5. **Keine Geheimnisse:** Nie Passwörter, `.pem`-Dateien oder `zugangsdaten.txt` committen.
+5. **Keine Geheimnisse:** Nie Passwörter, `.pem`-Dateien oder AWS-Credentials committen.
 
 ## Nicht erlaubt
 

@@ -26,7 +26,7 @@ docs/
   destroy-skript.md  Ablauf von destroy.sh
   commit-konvention.md
   *.png              Screenshots und Diagramme
-.gitignore           verhindert, dass Schlüssel und Passwörter ins Repo kommen
+.gitignore           verhindert, dass Schlüssel und AWS-Credentials ins Repo kommen
 .gitattributes       erzwingt LF-Zeilenenden für .sh und .yaml
 ```
 
