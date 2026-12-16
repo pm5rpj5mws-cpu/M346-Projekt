@@ -15,7 +15,7 @@
 | ID | Testfall | Datum | Testperson | Ergebnis |
 |---|---|---|---|---|
 | T1 | `./deploy.sh` läuft ohne Fehler | TODO | TODO | TODO |
-| T2 | Assistent unter `http://<IP>/` | 16.12.2026 | Lars Knöpfel | ✅ bestanden |
+| T2 | Assistent unter `http://<IP>/` | 16.12.2026 | Lars Knöpfel | bestanden |
 | T3 | Installation mit ausgegebenen Daten | TODO | TODO | TODO |
 | T4 | Port 3306 von aussen nicht erreichbar | TODO | TODO | TODO |
 | T5 | Verbindung Web -> DB über private IP | TODO | TODO | TODO |
@@ -35,7 +35,7 @@
 | Testperson | TODO |
 | Vorgehen | TODO |
 | Erwartet | Skript endet ohne Fehler, gibt URL und DB-Angaben aus |
-| Ergebnis | TODO ✅ bestanden / ❌ nicht bestanden |
+| Ergebnis | TODO bestanden / nicht bestanden |
 
 ![T1](t1-deploy.png)
 
@@ -54,7 +54,7 @@
 | Testperson | Lars Knöpfel |
 | Vorgehen | EC2-Instanz (Ubuntu 24.04, t3.small, Key `vockey`, Port 80 und 22 offen) von Hand gestartet, gekürzte `web.yaml` (Commit `073b810`) als User Data eingefügt, nach ca. 5 Minuten `http://<Public-IP>/` im Browser geöffnet |
 | Erwartet | Der Nextcloud-Installationsassistent erscheint direkt unter `/`, nicht die Apache-Standardseite |
-| Ergebnis | ✅ bestanden |
+| Ergebnis | bestanden |
 
 ![T2](t2-assistent.png)
 
