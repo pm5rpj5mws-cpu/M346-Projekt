@@ -1,0 +1,19 @@
+#cloud-config
+# DB-Server fuer Nextcloud
+
+package_update: true
+packages:
+  - mariadb-server
+
+runcmd:
+  # private IP des Servers auslesen und MariaDB nur dort lauschen lassen
+  - IP=$(hostname -I | cut -d' ' -f1)
+  - echo "[mysqld]" > /etc/mysql/mariadb.conf.d/99-ip.cnf
+  - echo "bind-address = $IP" >> /etc/mysql/mariadb.conf.d/99-ip.cnf
+  - systemctl restart mariadb
+  # Datenbank und User fuer Nextcloud anlegen
+  - mysql -e "CREATE DATABASE nextcloud;"
+  - mysql -e "CREATE USER 'nextcloud'@'%' IDENTIFIED BY 'Nc-4fW9zL3hs-2026';"
+  - mysql -e "GRANT ALL PRIVILEGES ON nextcloud.* TO 'nextcloud'@'%';"
+  # Root-Passwort setzen (als Letztes)
+  - mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'Rt-8vQ2mX7kp-2026';"
