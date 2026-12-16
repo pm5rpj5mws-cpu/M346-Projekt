@@ -1,14 +1,20 @@
-### deploy.sh
-#### 1. Verbindung zu AWS
+# deploy.sh
+
+## 1. Verbindung zu AWS
+
 - aws CLI installiert
 - aws CLI konfiguriert
-### 2. Datenbank einrichten
+## 2. Datenbank einrichten
+
 - Mit aws CLI cloud init (cloud config) deployen 
 - Warten auf DB-Start
-### 3. Webserver einrichten
+## 3. Webserver einrichten
+
 - Mit aws CLI cloud init (cloud config) deployen
 - Warten auf Webserver-Start
-### 4. Webserver prüfen
+## 4. Webserver prüfen
+
 - Warten, bis Nextcloud antwortet
-### 5. URL Ausgeben
+## 5. URL ausgeben
+
 - Name und Link
