@@ -163,13 +163,14 @@ Der Webserver wird beim ersten Start per Cloud-Init mit [`web.yaml`](web.yaml) e
 
 | Was | Wie | Warum |
 |---|---|---|
-| Apache und PHP installieren | `packages: apache2, libapache2-mod-php` | Apache führt PHP direkt aus, kein zusätzlicher Dienst nötig |
-| PHP-Module | `php-mysql`, `-gd`, `-curl`, `-mbstring`, `-intl`, `-xml`, `-zip`, `-bcmath`, `-gmp`, `-imagick` | Von Nextcloud verlangt bzw. empfohlen. `php-mysql` braucht es für die Verbindung zu MariaDB |
+| Apache und PHP installieren | `packages: apache2, libapache2-mod-php` | Apache führt PHP direkt aus, kein zusätzlicher Dienst nötig. Die Paketliste aktualisiert Cloud-Init vor der Installation selbst, `package_update` braucht es nicht |
+| PHP-Module | `php-mysql`, `-gd`, `-curl`, `-mbstring`, `-xml`, `-zip` | Die von Nextcloud verlangten Module. `php-mysql` braucht es für die Verbindung zu MariaDB. Nur empfohlene Module (`intl`, `bcmath`, `gmp`, `imagick`) lassen wir bewusst weg: Der Server startet schneller, Nextcloud zeigt dafür in der Verwaltung Hinweise an |
+| Entpacken | `bzip2` | Wird von `tar -xj` für das `.tar.bz2`-Archiv gebraucht |
 | Fehler sichtbar machen | `set -ex` als erster `runcmd`-Befehl | Jeder Befehl erscheint im Log `/var/log/cloud-init-output.log`, beim ersten Fehler bricht das Skript ab |
 | Nextcloud herunterladen | `latest-35.tar.bz2` von `download.nextcloud.com` | Feste Version, Archiv-Variante wie im Auftrag verlangt (kein Docker, kein Web Installer) |
-| Download prüfen | `sha256sum -c --ignore-missing latest-35.tar.bz2.sha256` | Ein beschädigter oder manipulierter Download wird nicht installiert. `--ignore-missing`, weil die Datei auch eine Prüfsumme für `latest-35.metadata` enthält, die wir nicht laden |
+| Download prüfen (beide Dateien mit einem `wget`) | `sha256sum -c --ignore-missing latest-35.tar.bz2.sha256` | Ein beschädigter oder manipulierter Download wird nicht installiert. `--ignore-missing`, weil die Datei auch eine Prüfsumme für `latest-35.metadata` enthält, die wir nicht laden |
 | Entpacken und Rechte | `tar -xjf ... -C /var/www/`, `chown -R www-data:www-data` | Apache läuft als `www-data` und muss in den Ordner schreiben können (Konfiguration, Daten) |
-| VirtualHost | `nextcloud.conf` mit `DocumentRoot /var/www/nextcloud`, `AllowOverride All` | Der Assistent erscheint direkt unter `http://<IP>/`. `AllowOverride All` aktiviert die `.htaccess`-Regeln von Nextcloud |
+| VirtualHost | `nextcloud.conf` mit `DocumentRoot /var/www/nextcloud`, `AllowOverride All` | Der Assistent erscheint direkt unter `http://<IP>/`. `AllowOverride All` aktiviert die `.htaccess`-Regeln von Nextcloud. `FollowSymLinks` setzt Apache für `/var/www` schon standardmässig |
 | Seite aktivieren | `a2ensite nextcloud`, `a2dissite 000-default` | Die Ubuntu-Standardseite würde sonst unter `/` erscheinen |
 | Apache-Module | `a2enmod rewrite headers` | Von Nextcloud verlangt. `env`, `dir` und `mime` sind bei Ubuntu schon aktiv |
 | Apache neu starten | `systemctl restart apache2` | Lädt Seite und Module. Bei einem Fehler in der Konfiguration bricht `set -ex` das Skript ab |
